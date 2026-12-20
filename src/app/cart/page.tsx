@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { Minus, Plus, ShoppingBag, Trash2 } from 'lucide-react';
 import { CartApi, CartResponseData } from '@/lib/cart-api';
 import { CartSummary } from '@/components/cart/CartSummary';
@@ -14,12 +15,16 @@ const EMPTY_CART: CartResponseData = {
 };
 
 export default function CartPage() {
+  const router = useRouter();
   const { user, authLoading, refreshCart } = useApp();
   const [cart, setCart] = useState<CartResponseData>(EMPTY_CART);
   const [loading, setLoading] = useState(true);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [clearing, setClearing] = useState(false);
   const [error, setError] = useState('');
+
+  const role = (user?.role || '').toLowerCase();
+  const isCustomer = role === 'customer';
 
   const loadCart = useCallback(async () => {
     try {
@@ -36,12 +41,12 @@ export default function CartPage() {
 
   useEffect(() => {
     if (authLoading) return;
-    if (user) {
+    if (user && isCustomer) {
       void loadCart();
     } else {
       setLoading(false);
     }
-  }, [authLoading, user, loadCart]);
+  }, [authLoading, user, isCustomer, loadCart]);
 
   const handleUpdateQty = async (productId: string, nextQty: number) => {
     if (nextQty < 1) return;
@@ -113,12 +118,39 @@ export default function CartPage() {
     );
   }
 
+  if (!isCustomer) {
+    const dashboardHref =
+      role === 'admin' ? '/dashboard/admin' : '/dashboard/manager';
+
+    return (
+      <div className="mx-auto max-w-xl px-4 py-16 text-center">
+        <div className="rounded-3xl border border-slate-200 bg-white p-10 shadow-sm">
+          <h1 className="text-2xl font-bold text-slate-900">
+            Customer account required
+          </h1>
+          <p className="mt-2 text-sm text-slate-500">
+            Store managers and admins cannot use the customer cart or place orders.
+          </p>
+          <button
+            type="button"
+            onClick={() => router.replace(dashboardHref)}
+            className="mt-5 inline-flex rounded-full bg-green-600 px-6 py-2.5 text-sm font-semibold text-white hover:bg-green-700"
+          >
+            Go to Dashboard
+          </button>
+        </div>
+      </div>
+    );
+  }
+
   if (cart.items.length === 0) {
     return (
       <div className="mx-auto max-w-xl px-4 py-16 text-center">
         <div className="rounded-3xl border border-dashed border-green-200 bg-green-50/40 p-10">
           <ShoppingBag className="mx-auto h-10 w-10 text-green-600" />
-          <h1 className="mt-3 text-xl font-bold text-slate-900">Your cart is empty</h1>
+          <h1 className="mt-3 text-xl font-bold text-slate-900">
+            Your cart is empty
+          </h1>
           <p className="mt-1 text-sm text-slate-500">
             Add fresh produce or pantry staples to get started.
           </p>
@@ -137,7 +169,10 @@ export default function CartPage() {
     <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:px-8">
       <div className="mb-6 flex items-center justify-between">
         <h1 className="text-2xl font-bold text-slate-900">My Cart</h1>
-        <Link href="/shop" className="text-sm font-semibold text-green-700 hover:underline">
+        <Link
+          href="/shop"
+          className="text-sm font-semibold text-green-700 hover:underline"
+        >
           Continue shopping
         </Link>
       </div>

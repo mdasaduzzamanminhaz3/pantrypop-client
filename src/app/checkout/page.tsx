@@ -88,6 +88,9 @@ export default function CheckoutPage() {
   const [orderDetails, setOrderDetails] = useState<OrderDetails | null>(null);
   const [loadingOrder, setLoadingOrder] = useState(false);
 
+  const role = (user?.role || '').toLowerCase();
+  const isCustomer = role === 'customer';
+
   useEffect(() => {
     if (user?.name && !fullName) {
       setFullName(user.name);
@@ -111,13 +114,40 @@ export default function CheckoutPage() {
     return (
       <div className="mx-auto max-w-xl px-4 py-16 text-center">
         <div className="rounded-3xl border border-green-100 bg-white p-10 shadow-sm">
-          <h1 className="text-2xl font-bold text-slate-900">Please login to checkout</h1>
+          <h1 className="text-2xl font-bold text-slate-900">
+            Please login to checkout
+          </h1>
           <Link
             href="/login?redirect=/checkout"
             className="mt-5 inline-flex rounded-full bg-green-600 px-6 py-2.5 text-sm font-semibold text-white hover:bg-green-700"
           >
             Login
           </Link>
+        </div>
+      </div>
+    );
+  }
+
+  if (!isCustomer) {
+    const dashboardHref =
+      role === 'admin' ? '/dashboard/admin' : '/dashboard/manager';
+
+    return (
+      <div className="mx-auto max-w-xl px-4 py-16 text-center">
+        <div className="rounded-3xl border border-slate-200 bg-white p-10 shadow-sm">
+          <h1 className="text-2xl font-bold text-slate-900">
+            Customer account required
+          </h1>
+          <p className="mt-2 text-sm text-slate-500">
+            Store managers and admins cannot place customer orders.
+          </p>
+          <button
+            type="button"
+            onClick={() => router.replace(dashboardHref)}
+            className="mt-5 inline-flex rounded-full bg-green-600 px-6 py-2.5 text-sm font-semibold text-white hover:bg-green-700"
+          >
+            Go to Dashboard
+          </button>
         </div>
       </div>
     );
@@ -142,7 +172,12 @@ export default function CheckoutPage() {
 
   const extractOrderId = (res: CheckoutResponse): string | undefined => {
     const dataObj = res?.data as
-      | { _id?: string; id?: string; order?: { _id?: string; id?: string }; orderId?: string }
+      | {
+          _id?: string;
+          id?: string;
+          order?: { _id?: string; id?: string };
+          orderId?: string;
+        }
       | undefined;
 
     return (
@@ -158,10 +193,15 @@ export default function CheckoutPage() {
     );
   };
 
-  const fetchOrderDetails = async (orderId: string): Promise<OrderDetails | null> => {
+  const fetchOrderDetails = async (
+    orderId: string
+  ): Promise<OrderDetails | null> => {
     try {
       const res = await apiRequest<OrderByIdResponse>(`/orders/${orderId}`);
-      const dataObj = res?.data as { order?: OrderDetails } | OrderDetails | undefined;
+      const dataObj = res?.data as
+        | { order?: OrderDetails }
+        | OrderDetails
+        | undefined;
       const candidate =
         res?.order ||
         (dataObj && 'order' in dataObj ? dataObj.order : null) ||
@@ -182,32 +222,37 @@ export default function CheckoutPage() {
     setSubmitting(true);
 
     try {
-      const checkoutRes = await apiRequest<CheckoutResponse>('/orders/checkout', {
-        method: 'POST',
-        body: JSON.stringify({
-          deliveryAddress: {
-            fullName,
-            phone,
-            address,
-            city,
-            postalCode: postalCode || undefined,
-          },
-          paymentMethod,
-        }),
-      });
+      const checkoutRes = await apiRequest<CheckoutResponse>(
+        '/orders/checkout',
+        {
+          method: 'POST',
+          body: JSON.stringify({
+            deliveryAddress: {
+              fullName,
+              phone,
+              address,
+              city,
+              postalCode: postalCode || undefined,
+            },
+            paymentMethod,
+          }),
+        }
+      );
 
       const orderId = extractOrderId(checkoutRes);
       const inlineOrder = extractOrderObject(checkoutRes);
       await refreshCart();
 
       if (paymentMethod === 'cod') {
-        router.push('/orders');
+        router.push('/dashboard/customer/orders');
         router.refresh();
         return;
       }
 
       if (!orderId) {
-        throw new Error('Order created, but orderId was missing from checkout response');
+        throw new Error(
+          'Order created, but orderId was missing from checkout response'
+        );
       }
 
       if (!stripePromise) {
@@ -242,8 +287,8 @@ export default function CheckoutPage() {
 
       setPendingOrderId(orderId);
       setClientSecret(secret);
-    } catch (err: any) {
-      setError(err?.message || 'Checkout failed');
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Checkout failed');
     } finally {
       setLoadingOrder(false);
       setSubmitting(false);
@@ -252,7 +297,9 @@ export default function CheckoutPage() {
 
   const finishStripeOrder = async () => {
     await refreshCart();
-    router.push(`/orders?orderId=${pendingOrderId}&payment=success`);
+    router.push(
+      `/dashboard/customer/orders?orderId=${pendingOrderId}&payment=success`
+    );
     router.refresh();
   };
 
@@ -260,7 +307,9 @@ export default function CheckoutPage() {
     return (
       <div className="mx-auto max-w-2xl px-4 py-10 sm:px-6">
         <div className="rounded-3xl border border-green-100 bg-white p-6 shadow-xs sm:p-8">
-          <h1 className="mb-1 text-2xl font-bold text-slate-900">Complete Card Payment</h1>
+          <h1 className="mb-1 text-2xl font-bold text-slate-900">
+            Complete Card Payment
+          </h1>
           <p className="mb-6 text-sm text-slate-500">Order ID: {pendingOrderId}</p>
 
           {loadingOrder && !orderDetails ? (
@@ -308,14 +357,18 @@ export default function CheckoutPage() {
                         </p>
                       </div>
                     </div>
-                    <p className="font-semibold text-slate-900">৳{item.lineTotal}</p>
+                    <p className="font-semibold text-slate-900">
+                      ৳{item.lineTotal}
+                    </p>
                   </div>
                 ))}
               </div>
 
               {orderDetails.deliveryAddress && (
                 <div className="border-t border-green-100 pt-3 text-sm">
-                  <p className="mb-1 font-semibold text-slate-900">Delivery Address</p>
+                  <p className="mb-1 font-semibold text-slate-900">
+                    Delivery Address
+                  </p>
                   <p className="text-slate-700">
                     {orderDetails.deliveryAddress.fullName} ·{' '}
                     {orderDetails.deliveryAddress.phone}
@@ -369,7 +422,10 @@ export default function CheckoutPage() {
             stripe={stripePromise}
             options={{ clientSecret, appearance: { theme: 'stripe' } }}
           >
-            <StripeCheckoutBox orderId={pendingOrderId} onSuccess={finishStripeOrder} />
+            <StripeCheckoutBox
+              orderId={pendingOrderId}
+              onSuccess={finishStripeOrder}
+            />
           </Elements>
         </div>
       </div>
@@ -390,7 +446,9 @@ export default function CheckoutPage() {
         onSubmit={handleCheckout}
         className="space-y-4 rounded-3xl border border-green-100 bg-white p-6 shadow-xs sm:p-8"
       >
-        <h2 className="text-lg font-semibold text-slate-900">Delivery Information</h2>
+        <h2 className="text-lg font-semibold text-slate-900">
+          Delivery Information
+        </h2>
 
         <div className="grid gap-4 sm:grid-cols-2">
           <input
@@ -439,7 +497,9 @@ export default function CheckoutPage() {
         </div>
 
         <div className="pt-2">
-          <h2 className="mb-3 text-lg font-semibold text-slate-900">Payment Method</h2>
+          <h2 className="mb-3 text-lg font-semibold text-slate-900">
+            Payment Method
+          </h2>
           <div className="grid gap-3 sm:grid-cols-2">
             <label className="flex cursor-pointer items-center gap-2.5 rounded-2xl border border-slate-200 p-3.5 text-sm">
               <input

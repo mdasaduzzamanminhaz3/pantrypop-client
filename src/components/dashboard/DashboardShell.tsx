@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import {
@@ -62,8 +62,23 @@ export function DashboardShell({ user, children }: DashboardShellProps) {
   const router = useRouter();
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
-  const role = (user.role || 'customer').toLowerCase();
-  const navItems = NAV_BY_ROLE[role] || NAV_BY_ROLE.customer;
+  const rawRole = (user.role || 'customer').toLowerCase();
+  const roleKey = rawRole === 'store_manager' ? 'manager' : rawRole;
+  const displayRole = rawRole.replaceAll('_', ' ');
+  const navItems = NAV_BY_ROLE[roleKey] || NAV_BY_ROLE.customer;
+
+  const allowedPrefix =
+    roleKey === 'admin'
+      ? '/dashboard/admin'
+      : roleKey === 'manager'
+        ? '/dashboard/manager'
+        : '/dashboard/customer';
+
+  useEffect(() => {
+    if (pathname?.startsWith('/dashboard') && !pathname.startsWith(allowedPrefix)) {
+      router.replace(allowedPrefix);
+    }
+  }, [pathname, allowedPrefix, router]);
 
   const handleLogout = async () => {
     try {
@@ -77,7 +92,6 @@ export function DashboardShell({ user, children }: DashboardShellProps) {
   const sidebarBody = (
     <div className="flex h-full flex-col justify-between bg-white px-4 py-6">
       <div className="space-y-8">
-        {/* Brand */}
         <div className="flex items-center justify-between px-2">
           <Link href="/" className="inline-flex items-center gap-2.5">
             <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-green-50 text-green-600 ring-1 ring-green-100">
@@ -97,7 +111,6 @@ export function DashboardShell({ user, children }: DashboardShellProps) {
           </button>
         </div>
 
-        {/* Navigation (Soft Active State — No Full Solid Green) */}
         <nav className="space-y-1">
           <p className="px-3 pb-2 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
             Menu
@@ -105,7 +118,7 @@ export function DashboardShell({ user, children }: DashboardShellProps) {
           {navItems.map(({ label, href, icon: Icon }) => {
             const isActive =
               pathname === href ||
-              (href !== `/dashboard/${role}` && pathname.startsWith(href));
+              (href !== `/dashboard/${roleKey}` && pathname.startsWith(href));
 
             return (
               <Link
@@ -130,14 +143,13 @@ export function DashboardShell({ user, children }: DashboardShellProps) {
         </nav>
       </div>
 
-      {/* Bottom Profile & Actions */}
       <div className="space-y-3 border-t border-slate-100 pt-4">
         <div className="flex items-center gap-3 rounded-xl bg-slate-50 p-2.5">
           {user.image ? (
             <img
               src={user.image}
               alt={user.name || 'User'}
-              className="h-9 w-9 rounded-full object-cover"
+              className="h-9 w-9 shrink-0 rounded-full object-cover"
             />
           ) : (
             <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-green-100 text-sm font-bold text-green-700">
@@ -148,7 +160,9 @@ export function DashboardShell({ user, children }: DashboardShellProps) {
             <p className="truncate text-sm font-semibold text-slate-900">
               {user.name || 'User'}
             </p>
-            <p className="truncate text-xs capitalize text-slate-500">{role}</p>
+            <p className="truncate text-xs capitalize text-slate-500">
+              {displayRole}
+            </p>
           </div>
         </div>
 
@@ -175,12 +189,10 @@ export function DashboardShell({ user, children }: DashboardShellProps) {
 
   return (
     <div className="flex min-h-screen w-full bg-slate-50/70">
-      {/* Desktop Fixed Sidebar */}
       <aside className="hidden w-60 shrink-0 border-r border-slate-200/70 bg-white lg:fixed lg:inset-y-0 lg:left-0 lg:block">
         {sidebarBody}
       </aside>
 
-      {/* Mobile Drawer */}
       {sidebarOpen && (
         <div className="fixed inset-0 z-50 lg:hidden">
           <div
@@ -193,9 +205,7 @@ export function DashboardShell({ user, children }: DashboardShellProps) {
         </div>
       )}
 
-      {/* Main Content Area */}
       <div className="flex min-w-0 flex-1 flex-col lg:pl-60">
-        {/* Clean Sticky Topbar */}
         <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-slate-200/60 bg-white/90 px-4 backdrop-blur-md sm:px-6 lg:px-8">
           <div className="flex items-center gap-3">
             <button
@@ -207,7 +217,7 @@ export function DashboardShell({ user, children }: DashboardShellProps) {
               <Menu className="h-5 w-5" />
             </button>
             <h2 className="text-sm font-semibold capitalize text-slate-800 sm:text-base">
-              {role} Dashboard
+              {displayRole} Dashboard
             </h2>
           </div>
 
@@ -229,7 +239,6 @@ export function DashboardShell({ user, children }: DashboardShellProps) {
           </div>
         </header>
 
-        {/* Centered Comfortable Width Content */}
         <main className="mx-auto w-full max-w-5xl flex-1 p-4 sm:p-6 lg:p-8">
           {children}
         </main>
