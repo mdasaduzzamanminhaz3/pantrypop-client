@@ -12,7 +12,7 @@ import {
   Banknote,
   Plus,
 } from 'lucide-react';
-import { getSession } from '@/lib/services';
+import { getManagerOverview, getSession } from '@/lib/services';
 import { OverviewChart } from '@/components/dashboard/OverviewChart';
 
 export default async function ManagerDashboardPage() {
@@ -21,27 +21,28 @@ export default async function ManagerDashboardPage() {
   const role = (user?.role || '').toLowerCase();
 
   if (!user) redirect('/login?redirect=/dashboard/manager');
-  if (role !== 'manager' && role !== 'admin') redirect('/dashboard/customer');
+  if (role !== 'store_manager' && role !== 'manager' && role !== 'admin') {
+    redirect('/dashboard/customer');
+  }
+
+  const overview = await getManagerOverview(cookieHeader);
 
   const stats = [
-    { label: 'Total Products', value: '0', icon: Package },
-    { label: 'Available Products', value: '0', icon: PackageCheck },
-    { label: 'Low Stock Products', value: '0', icon: AlertTriangle },
-    { label: 'Out of Stock', value: '0', icon: PackageX },
-    { label: 'Total Orders', value: '0', icon: ShoppingBag },
-    { label: 'Pending Orders', value: '0', icon: Clock },
-    { label: 'Completed Orders', value: '0', icon: CheckCircle2 },
-    { label: 'Total Sales', value: '৳0', icon: Banknote },
+    { label: 'Total Products', value: String(overview?.totalProducts ?? 0), icon: Package },
+    { label: 'Available Products', value: String(overview?.availableProducts ?? 0), icon: PackageCheck },
+    { label: 'Low Stock Products', value: String(overview?.lowStockProducts ?? 0), icon: AlertTriangle },
+    { label: 'Out of Stock', value: String(overview?.outOfStockProducts ?? 0), icon: PackageX },
+    { label: 'Total Orders', value: String(overview?.totalOrders ?? 0), icon: ShoppingBag },
+    { label: 'Pending Orders', value: String(overview?.pendingOrders ?? 0), icon: Clock },
+    { label: 'Completed Orders', value: String(overview?.completedOrders ?? 0), icon: CheckCircle2 },
+    { label: 'Total Sales', value: `৳${overview?.totalSales ?? 0}`, icon: Banknote },
   ];
 
   const chartData = [
-    { name: 'Sat', value: 0 },
-    { name: 'Sun', value: 0 },
-    { name: 'Mon', value: 0 },
-    { name: 'Tue', value: 0 },
-    { name: 'Wed', value: 0 },
-    { name: 'Thu', value: 0 },
-    { name: 'Fri', value: 0 },
+    { name: 'Products', value: overview?.totalProducts ?? 0 },
+    { label: 'Orders', name: 'Orders', value: overview?.totalOrders ?? 0 },
+    { name: 'Pending', value: overview?.pendingOrders ?? 0 },
+    { name: 'Completed', value: overview?.completedOrders ?? 0 },
   ];
 
   return (
@@ -52,7 +53,7 @@ export default async function ManagerDashboardPage() {
             Store Manager Overview
           </h1>
           <p className="mt-1 text-sm text-slate-500">
-            Monitor inventory, stock alerts, incoming orders, and sales.
+            Live inventory, stock alerts, incoming orders, and sales.
           </p>
         </div>
 
@@ -65,7 +66,6 @@ export default async function ManagerDashboardPage() {
         </Link>
       </div>
 
-      {/* Stats Grid */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {stats.map(({ label, value, icon: Icon }) => (
           <div
@@ -85,12 +85,10 @@ export default async function ManagerDashboardPage() {
         ))}
       </div>
 
-      {/* Chart */}
       <OverviewChart
-        title="Store Sales Trend"
-        subtitle="Connect your store sales aggregation API to display live sales."
+        title="Store Activity Summary"
+        subtitle="Live counts from your store overview endpoint."
         data={chartData}
-        valuePrefix="৳"
       />
     </div>
   );

@@ -1,3 +1,5 @@
+import { cookies } from 'next/headers';
+import { redirect } from 'next/navigation';
 import Link from 'next/link';
 import {
   ShoppingBag,
@@ -6,14 +8,39 @@ import {
   XCircle,
   ArrowRight,
 } from 'lucide-react';
+import { getCustomerOverview, getSession } from '@/lib/services';
 
-export default function CustomerDashboardPage() {
+export default async function CustomerDashboardPage() {
+  const cookieHeader = (await cookies()).toString();
+  const user = cookieHeader ? await getSession(cookieHeader) : null;
+  if (!user) redirect('/login?redirect=/dashboard/customer');
+
+  const overview = await getCustomerOverview(cookieHeader);
+
   const stats = [
-    { label: 'Total Orders', value: '0', icon: ShoppingBag },
-    { label: 'Pending Orders', value: '0', icon: Clock },
-    { label: 'Completed Orders', value: '0', icon: CheckCircle2 },
-    { label: 'Cancelled Orders', value: '0', icon: XCircle },
+    {
+      label: 'Total Orders',
+      value: String(overview?.totalOrders ?? 0),
+      icon: ShoppingBag,
+    },
+    {
+      label: 'Pending Orders',
+      value: String(overview?.pendingOrders ?? 0),
+      icon: Clock,
+    },
+    {
+      label: 'Completed Orders',
+      value: String(overview?.completedOrders ?? 0),
+      icon: CheckCircle2,
+    },
+    {
+      label: 'Cancelled Orders',
+      value: String(overview?.cancelledOrders ?? 0),
+      icon: XCircle,
+    },
   ];
+
+  const recentOrders = overview?.recentOrders ?? [];
 
   return (
     <div className="space-y-6">
@@ -23,7 +50,7 @@ export default function CustomerDashboardPage() {
             Customer Overview
           </h1>
           <p className="mt-1 text-sm text-slate-500">
-            Track your active grocery deliveries and view recent orders.
+            Total Spent: <strong className="text-slate-900">৳{overview?.totalSpent ?? 0}</strong>
           </p>
         </div>
 
@@ -36,7 +63,6 @@ export default function CustomerDashboardPage() {
         </Link>
       </div>
 
-      {/* Stats Grid */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {stats.map(({ label, value, icon: Icon }) => (
           <div
@@ -56,7 +82,6 @@ export default function CustomerDashboardPage() {
         ))}
       </div>
 
-      {/* Recent Orders */}
       <div className="rounded-2xl bg-white p-6 shadow-[0_2px_12px_rgba(15,23,42,0.03)] ring-1 ring-slate-200/60">
         <div className="mb-4 flex items-center justify-between">
           <h2 className="text-base font-semibold text-slate-900">
@@ -70,17 +95,53 @@ export default function CustomerDashboardPage() {
           </Link>
         </div>
 
-        <div className="flex flex-col items-center justify-center rounded-xl bg-slate-50/80 py-14 text-center">
-          <span className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-white text-green-600 shadow-xs ring-1 ring-slate-100">
-            <ShoppingBag className="h-6 w-6" />
-          </span>
-          <p className="text-sm font-semibold text-slate-800">
-            No orders placed yet
-          </p>
-          <p className="mt-1 text-xs text-slate-500">
-            Your recent orders and delivery statuses will appear here.
-          </p>
-        </div>
+        {recentOrders.length === 0 ? (
+          <div className="flex flex-col items-center justify-center rounded-xl bg-slate-50/80 py-14 text-center">
+            <ShoppingBag className="mb-2 h-7 w-7 text-green-600" />
+            <p className="text-sm font-semibold text-slate-800">
+              No orders placed yet
+            </p>
+          </div>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-sm">
+              <thead className="border-b border-slate-100 text-xs font-medium text-slate-500">
+                <tr>
+                  <th className="pb-3 pr-4">Order ID</th>
+                  <th className="pb-3 pr-4">Order Status</th>
+                  <th className="pb-3 pr-4">Payment</th>
+                  <th className="pb-3 pr-4">Total</th>
+                  <th className="pb-3">Date</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {recentOrders.map((order) => (
+                  <tr key={order._id} className="text-slate-700">
+                    <td className="py-3.5 pr-4 font-medium text-slate-900">
+                      #{String(order._id).slice(-6).toUpperCase()}
+                    </td>
+                    <td className="py-3.5 pr-4">
+                      <span className="rounded-full bg-green-50 px-2.5 py-1 text-xs font-semibold capitalize text-green-700">
+                        {order.orderStatus}
+                      </span>
+                    </td>
+                    <td className="py-3.5 pr-4 text-xs font-medium capitalize text-slate-600">
+                      {order.paymentStatus}
+                    </td>
+                    <td className="py-3.5 pr-4 font-semibold text-slate-900">
+                      ৳{order.totalAmount}
+                    </td>
+                    <td className="py-3.5 text-xs text-slate-500">
+                      {order.createdAt
+                        ? new Date(order.createdAt).toLocaleDateString()
+                        : '-'}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
       </div>
     </div>
   );

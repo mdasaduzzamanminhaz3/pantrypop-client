@@ -27,3 +27,56 @@ export interface AuthUser {
   role: UserRole;
   isActive?: boolean;
 }
+
+export interface RecentOrderItem {
+  _id: string;
+  totalAmount: number;
+  paymentStatus: string;
+  orderStatus: string;
+  createdAt?: string;
+}
+
+export interface CustomerOverviewData {
+  totalOrders: number;
+  pendingOrders: number;
+  completedOrders: number;
+  cancelledOrders: number;
+  totalSpent: number;
+  recentOrders: RecentOrderItem[];
+}
+
+export interface ManagerOverviewData {
+  totalProducts: number;
+  availableProducts: number;
+  lowStockProducts: number;
+  outOfStockProducts: number;
+  totalOrders: number;
+  pendingOrders: number;
+  completedOrders: number;
+  totalSales: number;
+}
+
+export interface AdminOverviewData {
+  totalCustomers: number;
+  totalStoreManagers: number;
+  totalStores: number;
+  totalProducts: number;
+  totalOrders: number;
+  pendingOrders: number;
+  deliveredOrders: number;
+  totalRevenue: number;
+}
+
+export interface AdminTransactionItem {
+  orderId: string;
+  transactionId: string | null;
+  customer: {
+    _id: string;
+    name: string;
+    email: string;
+  } | null;
+  amount: number;
+  paymentStatus: string;
+  orderStatus: string;
+  createdAt?: string;
+}

@@ -1,5 +1,11 @@
 import { apiRequest } from './api';
 import { AuthUser, Product } from './types';
+import {
+  AdminOverviewData,
+  AdminTransactionItem,
+  CustomerOverviewData,
+  ManagerOverviewData,
+} from './types';
 
 // ---------- Auth ----------
 export async function getSession(cookieHeader?: string): Promise<AuthUser | null> {
@@ -62,4 +68,115 @@ export async function getRelatedProducts(
 ): Promise<Product[]> {
   const list = await getProducts({ category, limit: 8 });
   return list.filter((item) => item._id !== excludeId).slice(0, 4);
+}
+// ---------- Orders & Dashboard Data ----------
+export interface Order {
+  _id: string;
+  orderNumber?: string;
+  totalAmount: number;
+  status: string;
+  paymentMethod?: string;
+  createdAt?: string;
+  items?: Array<{
+    name?: string;
+    quantity: number;
+    price: number;
+  }>;
+}
+
+export async function getMyOrders(cookieHeader?: string): Promise<Order[]> {
+  try {
+    const res = await apiRequest<{ data?: Order[] } | Order[]>('/orders/my-orders', {
+      cookieHeader,
+    });
+    if (Array.isArray(res)) return res;
+    return Array.isArray(res?.data) ? res.data : [];
+  } catch {
+    return [];
+  }
+}
+
+export async function getAllOrders(cookieHeader?: string): Promise<Order[]> {
+  try {
+    const res = await apiRequest<{ data?: Order[] } | Order[]>('/orders', {
+      cookieHeader,
+    });
+    if (Array.isArray(res)) return res;
+    return Array.isArray(res?.data) ? res.data : [];
+  } catch {
+    return [];
+  }
+}
+
+export async function getDashboardStats<T>(
+  endpoint: string,
+  cookieHeader?: string
+): Promise<T | null> {
+  try {
+    const res = await apiRequest<{ data?: T } | T>(endpoint, { cookieHeader });
+    return (res as { data?: T })?.data ?? (res as T) ?? null;
+  } catch {
+    return null;
+  }
+}
+
+export async function getCustomerOverview(
+  cookieHeader?: string
+): Promise<CustomerOverviewData | null> {
+  try {
+    const res = await apiRequest<{ data?: CustomerOverviewData }>(
+      '/dashboard/customer/overview',
+      { cookieHeader }
+    );
+    return res?.data ?? null;
+  } catch {
+    return null;
+  }
+}
+
+export async function getManagerOverview(
+  cookieHeader?: string
+): Promise<ManagerOverviewData | null> {
+  try {
+    const res = await apiRequest<{ data?: ManagerOverviewData }>(
+      '/dashboard/manager/overview',
+      { cookieHeader }
+    );
+    return res?.data ?? null;
+  } catch {
+    return null;
+  }
+}
+
+export async function getAdminOverview(
+  cookieHeader?: string
+): Promise<AdminOverviewData | null> {
+  try {
+    const res = await apiRequest<{ data?: AdminOverviewData }>(
+      '/dashboard/admin/overview',
+      { cookieHeader }
+    );
+    return res?.data ?? null;
+  } catch {
+    return null;
+  }
+}
+
+export async function getAdminTransactions(
+  paymentStatus?: string,
+  cookieHeader?: string
+): Promise<AdminTransactionItem[]> {
+  try {
+    const query =
+      paymentStatus && paymentStatus !== 'all'
+        ? `?paymentStatus=${encodeURIComponent(paymentStatus)}`
+        : '';
+    const res = await apiRequest<{ data?: AdminTransactionItem[] }>(
+      `/dashboard/admin/transactions${query}`,
+      { cookieHeader }
+    );
+    return Array.isArray(res?.data) ? res.data : [];
+  } catch {
+    return [];
+  }
 }

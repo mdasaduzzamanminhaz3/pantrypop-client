@@ -12,7 +12,7 @@ import {
   Banknote,
   ArrowUpRight,
 } from 'lucide-react';
-import { getSession } from '@/lib/services';
+import { getAdminOverview, getSession } from '@/lib/services';
 import { OverviewChart } from '@/components/dashboard/OverviewChart';
 
 export default async function AdminDashboardPage() {
@@ -23,25 +23,25 @@ export default async function AdminDashboardPage() {
   if (!user) redirect('/login?redirect=/dashboard/admin');
   if (role !== 'admin') redirect('/dashboard');
 
+  const overview = await getAdminOverview(cookieHeader);
+
   const stats = [
-    { label: 'Total Customers', value: '0', icon: Users },
-    { label: 'Store Managers', value: '0', icon: UserCheck },
-    { label: 'Total Stores', value: '0', icon: Store },
-    { label: 'Total Products', value: '0', icon: Package },
-    { label: 'Total Orders', value: '0', icon: ShoppingBag },
-    { label: 'Pending Orders', value: '0', icon: Clock },
-    { label: 'Delivered Orders', value: '0', icon: CheckCircle2 },
-    { label: 'Total Revenue', value: '৳0', icon: Banknote },
+    { label: 'Total Customers', value: String(overview?.totalCustomers ?? 0), icon: Users },
+    { label: 'Store Managers', value: String(overview?.totalStoreManagers ?? 0), icon: UserCheck },
+    { label: 'Total Stores', value: String(overview?.totalStores ?? 0), icon: Store },
+    { label: 'Total Products', value: String(overview?.totalProducts ?? 0), icon: Package },
+    { label: 'Total Orders', value: String(overview?.totalOrders ?? 0), icon: ShoppingBag },
+    { label: 'Pending Orders', value: String(overview?.pendingOrders ?? 0), icon: Clock },
+    { label: 'Delivered Orders', value: String(overview?.deliveredOrders ?? 0), icon: CheckCircle2 },
+    { label: 'Total Revenue', value: `৳${overview?.totalRevenue ?? 0}`, icon: Banknote },
   ];
 
   const chartData = [
-    { name: 'Sat', value: 0 },
-    { name: 'Sun', value: 0 },
-    { name: 'Mon', value: 0 },
-    { name: 'Tue', value: 0 },
-    { name: 'Wed', value: 0 },
-    { name: 'Thu', value: 0 },
-    { name: 'Fri', value: 0 },
+    { name: 'Customers', value: overview?.totalCustomers ?? 0 },
+    { name: 'Managers', value: overview?.totalStoreManagers ?? 0 },
+    { name: 'Products', value: overview?.totalProducts ?? 0 },
+    { name: 'Orders', value: overview?.totalOrders ?? 0 },
+    { name: 'Delivered', value: overview?.deliveredOrders ?? 0 },
   ];
 
   return (
@@ -52,20 +52,19 @@ export default async function AdminDashboardPage() {
             Admin Overview
           </h1>
           <p className="mt-1 text-sm text-slate-500">
-            Platform-wide statistics for customers, stores, orders, and revenue.
+            Live platform statistics from MongoDB aggregations.
           </p>
         </div>
 
         <Link
-          href="/dashboard/admin/managers"
+          href="/dashboard/admin/transactions"
           className="inline-flex items-center gap-1.5 rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-green-700 shadow-xs ring-1 ring-green-200 transition hover:bg-green-50"
         >
-          Manage Managers
+          Transactions
           <ArrowUpRight className="h-4 w-4" />
         </Link>
       </div>
 
-      {/* Stats Grid */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {stats.map(({ label, value, icon: Icon }) => (
           <div
@@ -85,12 +84,10 @@ export default async function AdminDashboardPage() {
         ))}
       </div>
 
-      {/* Chart */}
       <OverviewChart
-        title="Revenue Trend"
-        subtitle="Connect your MongoDB aggregation API to populate live revenue."
+        title="Platform Summary"
+        subtitle="Live counts from admin overview endpoint."
         data={chartData}
-        valuePrefix="৳"
       />
     </div>
   );
