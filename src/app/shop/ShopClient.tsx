@@ -1,10 +1,17 @@
 'use client';
 
 import { useMemo, useState, useEffect } from 'react';
-import { useRouter, useSearchParams } from 'next/navigation';
-import { Search, SlidersHorizontal, ShoppingBag, ChevronLeft, ChevronRight } from 'lucide-react';
+import { useRouter, useSearchParams, usePathname } from 'next/navigation';
+import {
+  Search,
+  SlidersHorizontal,
+  ShoppingBag,
+  ChevronLeft,
+  ChevronRight,
+} from 'lucide-react';
 import { Product } from '@/lib/types';
 import { ProductCard } from '@/components/products/ProductCard';
+import { useApp } from '@/context/AppContext';
 
 const CATEGORIES = [
   'All',
@@ -23,7 +30,9 @@ interface ShopClientProps {
 
 export function ShopClient({ initialProducts }: ShopClientProps) {
   const router = useRouter();
+  const pathname = usePathname();
   const searchParams = useSearchParams();
+  const { user, addToCart } = useApp();
 
   const initialCategory = searchParams.get('category') || 'All';
   const initialSearch = searchParams.get('search') || '';
@@ -33,14 +42,46 @@ export function ShopClient({ initialProducts }: ShopClientProps) {
   const [searchQuery, setSearchQuery] = useState(initialSearch);
   const [sortBy, setSortBy] = useState(initialSort);
   const [currentPage, setCurrentPage] = useState(1);
+  const [addingId, setAddingId] = useState<string | null>(null);
+  const [toast, setToast] = useState<{
+    type: 'success' | 'error';
+    text: string;
+  } | null>(null);
 
-  // Sync state if URL query changes (e.g. clicking category links)
   useEffect(() => {
     setSelectedCategory(searchParams.get('category') || 'All');
     setSearchQuery(searchParams.get('search') || '');
     setSortBy(searchParams.get('sort') || 'newest');
     setCurrentPage(1);
   }, [searchParams]);
+
+  const showToast = (type: 'success' | 'error', text: string) => {
+    setToast({ type, text });
+    window.setTimeout(() => {
+      setToast((prev) => (prev?.text === text ? null : prev));
+    }, 2500);
+  };
+
+  const handleAddToCart = async (product: Product) => {
+    if (!user) {
+      const currentQuery = searchParams.toString();
+      const target = `${pathname}${currentQuery ? `?${currentQuery}` : ''}`;
+      router.push(`/login?redirect=${encodeURIComponent(target)}`);
+      return;
+    }
+
+    try {
+      setAddingId(product._id);
+      const ok = await addToCart(product._id, 1);
+      if (ok) {
+        showToast('success', `${product.name} added to cart`);
+      } else {
+        showToast('error', 'Could not add item to cart (check stock or login)');
+      }
+    } finally {
+      setAddingId(null);
+    }
+  };
 
   const updateUrl = (cat: string, search: string, sort: string) => {
     const params = new URLSearchParams();
@@ -86,7 +127,10 @@ export function ShopClient({ initialProducts }: ShopClientProps) {
     return list;
   }, [initialProducts, selectedCategory, searchQuery, sortBy]);
 
-  const totalPages = Math.max(1, Math.ceil(filteredProducts.length / ITEMS_PER_PAGE));
+  const totalPages = Math.max(
+    1,
+    Math.ceil(filteredProducts.length / ITEMS_PER_PAGE)
+  );
   const paginatedProducts = filteredProducts.slice(
     (currentPage - 1) * ITEMS_PER_PAGE,
     currentPage * ITEMS_PER_PAGE
@@ -120,8 +164,17 @@ export function ShopClient({ initialProducts }: ShopClientProps) {
 
   return (
     <div className="px-4 py-8 sm:px-6 lg:px-8">
+      {toast && (
+        <div
+          className={`fixed bottom-5 right-5 z-50 rounded-2xl px-4 py-3 text-sm font-medium text-white shadow-lg ${
+            toast.type === 'success' ? 'bg-green-600' : 'bg-red-600'
+          }`}
+        >
+          {toast.text}
+        </div>
+      )}
+
       <div className="mx-auto max-w-6xl space-y-8">
-        {/* Header Banner */}
         <div className="rounded-3xl bg-green-50/75 px-6 py-8 shadow-[0_8px_30px_rgba(22,163,74,0.06)] sm:px-10">
           <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-center">
             <div className="space-y-1.5">
@@ -133,11 +186,11 @@ export function ShopClient({ initialProducts }: ShopClientProps) {
               </h1>
               <p className="text-sm text-slate-600">
                 Showing {filteredProducts.length} fresh item
-                {filteredProducts.length === 1 ? '' : 's'} from verified local stores.
+                {filteredProducts.length === 1 ? '' : 's'} from verified local
+                stores.
               </p>
             </div>
 
-            {/* Search & Sort Controls */}
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
               <div className="relative">
                 <Search className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
@@ -165,7 +218,6 @@ export function ShopClient({ initialProducts }: ShopClientProps) {
             </div>
           </div>
 
-          {/* Category Filter Pills */}
           <div className="mt-6 flex flex-wrap gap-2">
             {CATEGORIES.map((category) => {
               const isActive =
@@ -188,7 +240,6 @@ export function ShopClient({ initialProducts }: ShopClientProps) {
           </div>
         </div>
 
-        {/* Products Grid / Empty State */}
         {paginatedProducts.length === 0 ? (
           <div className="flex flex-col items-center justify-center rounded-3xl bg-green-50/40 px-6 py-16 text-center shadow-[0_6px_24px_rgba(22,163,74,0.04)]">
             <span className="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-white text-green-600 shadow-xs">
@@ -211,12 +262,16 @@ export function ShopClient({ initialProducts }: ShopClientProps) {
         ) : (
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {paginatedProducts.map((product) => (
-              <ProductCard key={product._id} product={product} />
+              <div
+                key={product._id}
+                className={addingId === product._id ? 'opacity-70' : ''}
+              >
+                <ProductCard product={product} onAddToCart={handleAddToCart} />
+              </div>
             ))}
           </div>
         )}
 
-        {/* Pagination */}
         {totalPages > 1 && (
           <div className="flex items-center justify-center gap-2 pt-4">
             <button

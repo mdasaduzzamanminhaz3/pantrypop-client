@@ -49,19 +49,30 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     }
   }, [refreshCart]);
 
-  const addToCart = async (productId: string, quantity = 1): Promise<boolean> => {
-    try {
-      const res = await apiRequest<{ data?: { totalItems?: number } }>('/cart/items', {
-        method: 'POST',
-        body: JSON.stringify({ productId, quantity }),
-      });
-      setCartCount(res?.data?.totalItems ?? 0);
-      return true;
-    } catch (err) {
-      console.error(err);
-      return false;
+const addToCart = async (productId: string, quantity = 1): Promise<{ ok: boolean; message?: string }> => {
+  try {
+    const res = await apiRequest<{
+      message?: string;
+      data?: { totalItems?: number };
+      totalItems?: number;
+    }>('/cart/items', {
+      method: 'POST',
+      body: JSON.stringify({ productId, quantity }),
+    });
+
+    const nextCount = res?.data?.totalItems ?? res?.totalItems;
+    if (typeof nextCount === 'number') {
+      setCartCount(nextCount);
+    } else {
+      await refreshCart();
     }
-  };
+
+    return { ok: true, message: res?.message || 'Added to cart' };
+  } catch (err: unknown) {
+    const message = err instanceof Error ? err.message : 'Failed to add to cart';
+    return { ok: false, message };
+  }
+};
 
   const logout = async () => {
     try {

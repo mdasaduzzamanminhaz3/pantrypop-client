@@ -1,4 +1,4 @@
-import { notFound } from 'next/navigation';
+import { notFound, redirect } from 'next/navigation';
 import { cookies } from 'next/headers';
 import {
   getProductById,
@@ -22,6 +22,10 @@ export default async function ProductDetailsPage({ params }: PageProps) {
 
   if (!product) {
     notFound();
+  }
+
+  if (!user) {
+    redirect(`/login?redirect=${encodeURIComponent(`/shop/${id}`)}`);
   }
 
   const relatedProducts = await getRelatedProducts(

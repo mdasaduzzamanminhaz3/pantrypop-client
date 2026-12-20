@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { AuthUser, Product } from '@/lib/types';
 import { ProductCard } from '@/components/products/ProductCard';
+import { useApp } from '@/context/AppContext';
 
 interface ProductDetailsClientProps {
   product: Product;
@@ -32,10 +33,16 @@ export function ProductDetailsClient({
 }: ProductDetailsClientProps) {
   const router = useRouter();
   const pathname = usePathname();
+  const { user: contextUser, addToCart } = useApp();
+
+  const activeUser = contextUser ?? user;
 
   const [quantity, setQuantity] = useState(1);
   const [submitting, setSubmitting] = useState<'cart' | 'buy' | null>(null);
-  const [feedback, setFeedback] = useState<string | null>(null);
+  const [feedback, setFeedback] = useState<{
+    type: 'success' | 'error';
+    text: string;
+  } | null>(null);
 
   const hasDiscount =
     typeof product.discountPrice === 'number' &&
@@ -53,7 +60,7 @@ export function ProductDetailsClient({
     mode: 'cart' | 'buy',
     action: () => Promise<void> | void
   ) => {
-    if (!user) {
+    if (!activeUser) {
       const target = encodeURIComponent(pathname || `/shop/${product._id}`);
       router.push(`/login?redirect=${target}`);
       return;
@@ -63,13 +70,23 @@ export function ProductDetailsClient({
       setSubmitting(mode);
       setFeedback(null);
       await action();
+
       if (mode === 'cart') {
-        setFeedback(`${quantity} × ${product.name} added to your cart.`);
+        setFeedback({
+          type: 'success',
+          text: `${quantity} × ${product.name} added to your cart.`,
+        });
       } else {
         router.push(
           `/checkout?productId=${encodeURIComponent(product._id)}&qty=${quantity}`
         );
       }
+    } catch (err: unknown) {
+      setFeedback({
+        type: 'error',
+        text:
+          err instanceof Error ? err.message : 'Could not update your cart.',
+      });
     } finally {
       setSubmitting(null);
     }
@@ -77,13 +94,54 @@ export function ProductDetailsClient({
 
   const handleAdd = () =>
     requireAuthOrRun('cart', async () => {
-      await onAddToCart?.(product, quantity);
+      if (onAddToCart) {
+        await onAddToCart(product, quantity);
+        return;
+      }
+      const ok = await addToCart(product._id, quantity);
+      if (!ok) {
+        throw new Error('Could not add item to cart (check stock or login).');
+      }
     });
 
   const handleBuyNow = () =>
     requireAuthOrRun('buy', async () => {
-      await onAddToCart?.(product, quantity);
+      if (onAddToCart) {
+        await onAddToCart(product, quantity);
+        return;
+      }
+      const ok = await addToCart(product._id, quantity);
+      if (!ok) {
+        throw new Error('Could not add item to cart (check stock or login).');
+      }
     });
+
+  const handleRelatedAddToCart = async (item: Product) => {
+    if (!activeUser) {
+      router.push(`/login?redirect=${encodeURIComponent(`/shop/${item._id}`)}`);
+      return;
+    }
+
+    try {
+      setSubmitting('cart');
+      setFeedback(null);
+      const ok = await addToCart(item._id, 1);
+      if (!ok) {
+        throw new Error('Could not add related product to cart.');
+      }
+      setFeedback({
+        type: 'success',
+        text: `1 × ${item.name} added to your cart.`,
+      });
+    } catch (err: unknown) {
+      setFeedback({
+        type: 'error',
+        text: err instanceof Error ? err.message : 'Failed to add to cart.',
+      });
+    } finally {
+      setSubmitting(null);
+    }
+  };
 
   return (
     <div className="px-4 py-8 sm:px-6 lg:px-8">
@@ -110,17 +168,17 @@ export function ProductDetailsClient({
               {product.category}
             </Link>
             <span>/</span>
-            <span className="font-medium text-slate-800 line-clamp-1">
+            <span className="line-clamp-1 font-medium text-slate-800">
               {product.name}
             </span>
           </div>
         </div>
 
-        {/* Main Showcase Card (Borderless + Soft Green Shadow) */}
+        {/* Main Showcase Card */}
         <div className="grid overflow-hidden rounded-3xl bg-white shadow-[0_10px_36px_rgba(22,163,74,0.07)] lg:grid-cols-12">
           {/* Image Column */}
           <div className="relative flex items-center justify-center bg-green-50/60 lg:col-span-6">
-            <div className="aspect-[4/3] w-full overflow-hidden lg:h-full lg:aspect-auto">
+            <div className="aspect-[4/3] w-full overflow-hidden lg:aspect-auto lg:h-full">
               {product.image ? (
                 <img
                   src={product.image}
@@ -154,7 +212,6 @@ export function ProductDetailsClient({
           {/* Info Column */}
           <div className="flex flex-col justify-between p-6 sm:p-8 lg:col-span-6 lg:p-10">
             <div className="space-y-5">
-              {/* Category & Unit */}
               <div className="flex flex-wrap items-center gap-2">
                 <span className="rounded-full bg-green-50 px-3.5 py-1 text-xs font-semibold text-green-700">
                   {product.category}
@@ -164,7 +221,6 @@ export function ProductDetailsClient({
                 </span>
               </div>
 
-              {/* Title & Store */}
               <div className="space-y-2">
                 <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
                   {product.name}
@@ -180,7 +236,6 @@ export function ProductDetailsClient({
                 </p>
               </div>
 
-              {/* Price */}
               <div className="flex flex-wrap items-baseline gap-3 rounded-2xl bg-green-50/70 px-5 py-4">
                 <span className="text-3xl font-bold tracking-tight text-green-700">
                   ৳{effectivePrice}
@@ -198,13 +253,11 @@ export function ProductDetailsClient({
                 )}
               </div>
 
-              {/* Description */}
               <p className="text-sm leading-relaxed text-slate-600 sm:text-base">
                 {product.description ||
                   'Freshly sourced grocery item curated for everyday households with verified weight and quality checks.'}
               </p>
 
-              {/* Quantity & Actions */}
               <div className="space-y-4 pt-2">
                 <div className="flex flex-wrap items-center gap-4">
                   <div className="inline-flex items-center rounded-full bg-green-50 p-1">
@@ -265,15 +318,20 @@ export function ProductDetailsClient({
                 </div>
 
                 {feedback && (
-                  <p className="rounded-2xl bg-green-50 px-4 py-2.5 text-sm font-medium text-green-700">
-                    {feedback}
+                  <p
+                    className={`rounded-2xl px-4 py-2.5 text-sm font-medium ${
+                      feedback.type === 'success'
+                        ? 'bg-green-50 text-green-700'
+                        : 'bg-red-50 text-red-600'
+                    }`}
+                  >
+                    {feedback.text}
                   </p>
                 )}
               </div>
             </div>
 
-            {/* Trust Strip */}
-            <div className="mt-8 grid grid-cols-2 gap-3 pt-6 sm:grid-cols-2">
+            <div className="mt-8 grid grid-cols-2 gap-3 pt-6">
               <div className="flex items-center gap-3 rounded-2xl bg-green-50/50 p-3.5">
                 <ShieldCheck className="h-5 w-5 shrink-0 text-green-600" />
                 <span className="text-xs font-medium text-slate-700">
@@ -312,7 +370,11 @@ export function ProductDetailsClient({
 
             <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
               {relatedProducts.map((item) => (
-                <ProductCard key={item._id} product={item} />
+                <ProductCard
+                  key={item._id}
+                  product={item}
+                  onAddToCart={handleRelatedAddToCart}
+                />
               ))}
             </div>
           </section>
