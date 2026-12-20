@@ -40,7 +40,7 @@ export default async function ManagerDashboardPage() {
 
   const chartData = [
     { name: 'Products', value: overview?.totalProducts ?? 0 },
-    { label: 'Orders', name: 'Orders', value: overview?.totalOrders ?? 0 },
+    { name: 'Orders', value: overview?.totalOrders ?? 0 },
     { name: 'Pending', value: overview?.pendingOrders ?? 0 },
     { name: 'Completed', value: overview?.completedOrders ?? 0 },
   ];
