@@ -39,7 +39,7 @@ const NAV_BY_ROLE: Record<string, NavItem[]> = {
   ],
   manager: [
     { label: 'Overview', href: '/dashboard/manager', icon: LayoutDashboard },
-    { label: 'My Store', href: '/dashboard/manager/products', icon: Package },
+    { label: 'My Store', href: '/dashboard/manager/my-store', icon: Package },
     { label: 'Add Products', href: '/dashboard/manager/add-product', icon: PlusCircle },
     { label: 'Manage Orders', href: '/dashboard/manager/orders', icon: ShoppingBag },
     { label: 'Profile', href: '/dashboard/manager/profile', icon: UserCircle },
