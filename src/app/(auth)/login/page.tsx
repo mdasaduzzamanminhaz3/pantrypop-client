@@ -32,7 +32,7 @@ export default function LoginPage() {
 
       const data = await res.json().catch(() => null);
       if (!res.ok) {
-        setError(data?.message || 'Invalid email or password');
+        setError(data?.message || data?.error || `Login failed (${res.status})`);
         return;
       }
 
@@ -41,14 +41,33 @@ export default function LoginPage() {
       router.push(redirect);
       router.refresh();
     } catch {
-      setError('Something went wrong. Please try again.');
+      setError('Cannot reach backend server. Check if backend is running on port 8000.');
     } finally {
       setLoading(false);
     }
   };
 
-  const handleGoogleLogin = () => {
-    window.location.href = `${AUTH_BASE}/sign-in/social?provider=google`;
+  const handleGoogleLogin = async () => {
+    try {
+      setError('');
+      const res = await fetch(`${AUTH_BASE}/sign-in/social`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({
+          provider: 'google',
+          callbackURL: window.location.origin,
+        }),
+      });
+      const data = await res.json().catch(() => null);
+      if (data?.url) {
+        window.location.href = data.url;
+      } else {
+        setError(data?.message || `Google login failed (${res.status})`);
+      }
+    } catch {
+      setError('Could not start Google login.');
+    }
   };
 
   return (

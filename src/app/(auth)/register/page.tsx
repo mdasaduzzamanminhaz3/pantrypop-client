@@ -37,26 +37,30 @@ export default function RegisterPage() {
 
     setLoading(true);
     try {
-      const res = await fetch(`${AUTH_BASE}/sign-up/email`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        credentials: 'include',
-        body: JSON.stringify({
-          name,
-          email,
-          password,
-          image: image || undefined,
-          role,
-        }),
-      });
+const payload: Record<string, string> = {
+  name: name.trim(),
+  email: email.trim(),
+  password,
+  role,
+};
+if (image.trim()) {
+  payload.image = image.trim();
+}
 
-      const data = await res.json().catch(() => null);
-      if (!res.ok) {
-        setError(data?.message || 'Registration failed');
-        return;
-      }
+const res = await fetch(`${AUTH_BASE}/sign-up/email`, {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json' },
+  credentials: 'include',
+  body: JSON.stringify(payload),
+});
 
-      router.push('/login');
+const data = await res.json().catch(() => null);
+if (!res.ok) {
+  setError(data?.message || data?.error || `Registration failed (${res.status})`);
+  return;
+}
+
+router.push('/login');
     } catch {
       setError('Something went wrong. Please try again.');
     } finally {
