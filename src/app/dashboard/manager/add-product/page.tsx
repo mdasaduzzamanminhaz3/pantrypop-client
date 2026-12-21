@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { apiRequest } from '@/lib/api';
 import { useApp } from '@/context/AppContext';
+import { AddProductSkeleton } from '@/components/dashboard/AddProductSkeleton';
 
 const CATEGORIES = [
   'Fruits & Vegetables',
@@ -177,8 +178,9 @@ export default function AddProductPage() {
   };
 
   if (authLoading) {
-    return <div className="h-80 animate-pulse rounded-3xl bg-green-50" />;
+    return <AddProductSkeleton />;
   }
+
 
   if (!user || (user.role !== 'store_manager' && user.role !== 'admin')) {
     return (

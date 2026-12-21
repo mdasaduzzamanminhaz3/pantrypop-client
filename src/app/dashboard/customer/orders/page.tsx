@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { Order, OrderApi, OrderStatus } from '@/lib/order-api';
 import { useApp } from '@/context/AppContext';
+import { CustomerOrdersSkeleton } from '@/components/dashboard/CustomerOrdersSkeleton';
 
 type OrderWithLegacyStatus = Order & { orderStatus?: string };
 
@@ -116,15 +117,10 @@ export default function CustomerOrdersPage() {
     }
   };
 
-  if (authLoading || loading) {
-    return (
-      <div className="space-y-4">
-        <div className="h-8 w-40 animate-pulse rounded-xl bg-slate-200/70" />
-        <div className="h-40 animate-pulse rounded-2xl bg-white ring-1 ring-slate-200/60" />
-        <div className="h-40 animate-pulse rounded-2xl bg-white ring-1 ring-slate-200/60" />
-      </div>
-    );
+   if (authLoading || loading) {
+    return <CustomerOrdersSkeleton />;
   }
+
 
   return (
     <div className="space-y-6">

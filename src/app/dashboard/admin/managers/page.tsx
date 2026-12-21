@@ -14,6 +14,7 @@ import {
   getStoreManagers,
   toggleStoreManagerStatus,
 } from '@/lib/services';
+import { ManagersSkeleton } from '@/components/dashboard/ManagersSkeleton';
 
 type FilterType = 'all' | 'active' | 'inactive';
 
@@ -190,9 +191,7 @@ export default function ManageStoreManagersPage() {
       {/* Table / States */}
       {loading ? (
         <div className="space-y-3">
-          <div className="h-16 animate-pulse rounded-2xl bg-white ring-1 ring-slate-200/60" />
-          <div className="h-16 animate-pulse rounded-2xl bg-white ring-1 ring-slate-200/60" />
-          <div className="h-16 animate-pulse rounded-2xl bg-white ring-1 ring-slate-200/60" />
+          <ManagersSkeleton />
         </div>
       ) : filteredManagers.length === 0 ? (
         <div className="flex flex-col items-center justify-center rounded-2xl bg-white py-14 text-center shadow-[0_2px_12px_rgba(15,23,42,0.03)] ring-1 ring-slate-200/60">

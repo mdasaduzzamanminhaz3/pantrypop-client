@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { apiRequest } from '@/lib/api';
 import { useApp } from '@/context/AppContext';
+import { ProfileSkeleton } from '@/components/dashboard/ProfileSkeleton';
 
 interface ProfileResponse {
   data?: {
@@ -96,7 +97,7 @@ export default function ManagerProfilePage() {
   };
 
   if (authLoading || loadingProfile) {
-    return <div className="h-64 animate-pulse rounded-3xl bg-green-50" />;
+    return <ProfileSkeleton/>
   }
 
   if (!user) return null;

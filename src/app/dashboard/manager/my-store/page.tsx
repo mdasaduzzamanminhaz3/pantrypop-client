@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { apiRequest } from '@/lib/api';
 import { useApp } from '@/context/AppContext';
+import { MyStoreSkeleton } from '@/components/dashboard/MyStoreSkeleton';
 
 interface StoreRef {
   _id?: string;
@@ -181,18 +182,10 @@ const fetchMyProducts = async () => {
     }
   };
 
-  if (authLoading || loading) {
-    return (
-      <div className="space-y-4">
-        <div className="h-10 w-56 animate-pulse rounded-xl bg-green-100/70" />
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {[1, 2, 3].map((n) => (
-            <div key={n} className="h-72 animate-pulse rounded-3xl bg-green-50" />
-          ))}
-        </div>
-      </div>
-    );
+    if (authLoading || loading) {
+    return <MyStoreSkeleton />;
   }
+
 
   return (
     <div className="space-y-6">

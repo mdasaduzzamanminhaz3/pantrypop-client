@@ -17,6 +17,7 @@ import {
   getAdminTransactions,
   type TransactionsPaginationMeta,
 } from '@/lib/services';
+import { TransactionsSkeleton } from '@/components/dashboard/TransactionsSkeleton';
 
 type StatusFilter = 'all' | 'paid' | 'pending' | 'failed' | 'refunded';
 
@@ -226,9 +227,7 @@ export default function ManageTransactionsPage() {
       {/* Table */}
       {loading ? (
         <div className="space-y-3">
-          <div className="h-16 animate-pulse rounded-2xl bg-white ring-1 ring-slate-200/60" />
-          <div className="h-16 animate-pulse rounded-2xl bg-white ring-1 ring-slate-200/60" />
-          <div className="h-16 animate-pulse rounded-2xl bg-white ring-1 ring-slate-200/60" />
+          <TransactionsSkeleton />
         </div>
       ) : transactions.length === 0 ? (
         <div className="flex flex-col items-center justify-center rounded-2xl bg-white py-14 text-center shadow-[0_2px_12px_rgba(15,23,42,0.03)] ring-1 ring-slate-200/60">

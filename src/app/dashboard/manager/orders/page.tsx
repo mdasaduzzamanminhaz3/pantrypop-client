@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { apiRequest } from '@/lib/api';
 import { useApp } from '@/context/AppContext';
+import { ManagerOrdersSkeleton } from '@/components/dashboard/ManagerOrdersSkeleton';
 
 interface OrderItem {
   name: string;
@@ -116,14 +117,10 @@ const handleStatusChange = async (orderId: string, newStatus: string) => {
   }
 };
 
-  if (authLoading || loading) {
-    return (
-      <div className="space-y-4">
-        <div className="h-9 w-52 animate-pulse rounded-xl bg-green-100/70" />
-        <div className="h-64 animate-pulse rounded-3xl bg-green-50" />
-      </div>
-    );
+   if (authLoading || loading) {
+    return <ManagerOrdersSkeleton />;
   }
+
 
   return (
     <div className="space-y-6">
@@ -220,10 +217,10 @@ const handleStatusChange = async (orderId: string, newStatus: string) => {
                         className="rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-800 outline-none focus:border-green-500 disabled:opacity-60"
                       >
                        {STATUS_OPTIONS.map((status) => (
-  <option key={status} value={status}>
-    {STATUS_LABELS[status]}
-  </option>
-))}
+                        <option key={status} value={status}>
+                          {STATUS_LABELS[status]}
+                        </option>
+                      ))}
                       </select>
                     </td>
                   </tr>

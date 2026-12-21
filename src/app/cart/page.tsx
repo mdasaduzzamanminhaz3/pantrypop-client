@@ -7,6 +7,7 @@ import { Minus, Plus, ShoppingBag, Trash2 } from 'lucide-react';
 import { CartApi, CartResponseData } from '@/lib/cart-api';
 import { CartSummary } from '@/components/cart/CartSummary';
 import { useApp } from '@/context/AppContext';
+import { CartSkeleton } from '@/components/cart/CartSkeleton';
 
 const EMPTY_CART: CartResponseData = {
   items: [],
@@ -91,13 +92,10 @@ export default function CartPage() {
     }
   };
 
-  if (authLoading || loading) {
-    return (
-      <div className="mx-auto max-w-6xl px-4 py-12">
-        <div className="h-64 animate-pulse rounded-3xl bg-green-50/70" />
-      </div>
-    );
+   if (authLoading || loading) {
+    return <CartSkeleton />;
   }
+
 
   if (!user) {
     return (

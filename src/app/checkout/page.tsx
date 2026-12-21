@@ -8,6 +8,7 @@ import { Elements } from '@stripe/react-stripe-js';
 import { apiRequest } from '@/lib/api';
 import { useApp } from '@/context/AppContext';
 import { StripeCheckoutBox } from '@/components/StripeCheckoutBox';
+import { CheckoutSkeleton } from '@/components/checkout/CheckoutSkeleton';
 
 const stripeKey = process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY || '';
 
@@ -102,13 +103,10 @@ export default function CheckoutPage() {
     []
   );
 
-  if (authLoading) {
-    return (
-      <div className="mx-auto max-w-3xl px-4 py-12">
-        <div className="h-64 animate-pulse rounded-3xl bg-green-50/70" />
-      </div>
-    );
+   if (authLoading) {
+    return <CheckoutSkeleton />;
   }
+
 
   if (!user) {
     return (

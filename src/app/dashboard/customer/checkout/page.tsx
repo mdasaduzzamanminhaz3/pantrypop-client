@@ -9,6 +9,7 @@ import { ArrowLeft, CreditCard, Truck, CheckCircle2 } from 'lucide-react';
 import { apiRequest } from '@/lib/api';
 import { useApp } from '@/context/AppContext';
 import { StripeCheckoutBox } from '@/components/StripeCheckoutBox';
+import { CustomerCheckoutSkeleton } from '@/components/dashboard/CustomerCheckoutSkeleton';
 
 const stripeKey = process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY || '';
 
@@ -101,13 +102,9 @@ export default function CustomerCheckoutPage() {
   );
 
   if (authLoading) {
-    return (
-      <div className="space-y-4">
-        <div className="h-8 w-40 animate-pulse rounded-xl bg-slate-200/70" />
-        <div className="h-80 animate-pulse rounded-2xl bg-white ring-1 ring-slate-200/60" />
-      </div>
-    );
+    return <CustomerCheckoutSkeleton />;
   }
+
 
   const extractOrderObject = (res: CheckoutResponse): OrderDetails | null => {
     const candidate =

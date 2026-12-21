@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import { CartApi, CartResponseData } from '@/lib/cart-api';
 import { useApp } from '@/context/AppContext';
+import { CustomerCartSkeleton } from '@/components/dashboard/CustomerCartSkeleton';
 
 const EMPTY_CART: CartResponseData = {
   items: [],
@@ -91,13 +92,8 @@ export default function CustomerCartPage() {
     }
   };
 
-  if (authLoading || loading) {
-    return (
-      <div className="space-y-4">
-        <div className="h-8 w-40 animate-pulse rounded-xl bg-slate-200/70" />
-        <div className="h-64 animate-pulse rounded-2xl bg-white ring-1 ring-slate-200/60" />
-      </div>
-    );
+    if (authLoading || loading) {
+    return <CustomerCartSkeleton />;
   }
 
   return (
