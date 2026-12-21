@@ -19,6 +19,9 @@ const CATEGORIES = [
 
 const UNITS = ['1 kg', '500 g', '250 g', '1 L', '500 ml', '1 dozen', '1 pack', '1 pc'];
 
+const MAX_FILES = 5;
+const MAX_BYTES = 10 * 1024 * 1024; // 10MB
+
 export default function AddProductPage() {
   const router = useRouter();
   const { user, authLoading } = useApp();
@@ -31,7 +34,9 @@ export default function AddProductPage() {
   const [discountPrice, setDiscountPrice] = useState('');
   const [unit, setUnit] = useState(UNITS[0]);
   const [stock, setStock] = useState('');
-  const [image, setImage] = useState('');
+
+  const [images, setImages] = useState<string[]>([]);
+  const [imageUrlInput, setImageUrlInput] = useState('');
   const [uploadingImage, setUploadingImage] = useState(false);
 
   const [submitting, setSubmitting] = useState(false);
@@ -43,58 +48,81 @@ export default function AddProductPage() {
     setTimeout(() => setToast(''), 3500);
   };
 
-  // Optional: ImgBB / Cloudinary upload (env set thakle file upload kaj korbe)
-  const handleImageUpload = async (file: File) => {
+  const uploadSingleToImgBB = async (file: File, imgbbKey: string): Promise<string> => {
+    const formData = new FormData();
+    formData.append('image', file);
+
+    const res = await fetch(
+      `https://api.imgbb.com/1/upload?key=${encodeURIComponent(imgbbKey)}`,
+      { method: 'POST', body: formData }
+    );
+    const data = await res.json();
+    const uploadedUrl = data?.data?.display_url || data?.data?.url;
+
+    if (!res.ok || !data?.success || !uploadedUrl) {
+      throw new Error(data?.error?.message || `Failed to upload ${file.name}`);
+    }
+    return uploadedUrl;
+  };
+
+  const handleMultipleImageUpload = async (files: FileList | File[]) => {
     setError('');
+    const list = Array.from(files);
+    if (!list.length) return;
+
+    if (images.length + list.length > MAX_FILES) {
+      setError(`Maximum ${MAX_FILES} images allowed per product.`);
+      return;
+    }
+
+    for (const file of list) {
+      if (file.size > MAX_BYTES) {
+        setError(`"${file.name}" is larger than 10MB.`);
+        return;
+      }
+    }
+
+    const imgbbKey = process.env.NEXT_PUBLIC_IMGBB_API_KEY;
+    if (!imgbbKey) {
+      setError(
+        'NEXT_PUBLIC_IMGBB_API_KEY set kora nei—nicher URL box-e direct image URL add koro.'
+      );
+      return;
+    }
+
     setUploadingImage(true);
     try {
-      const cloudName = process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME;
-      const uploadPreset = process.env.NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET;
-
-      if (cloudName && uploadPreset) {
-        const formData = new FormData();
-        formData.append('file', file);
-        formData.append('upload_preset', uploadPreset);
-
-        const res = await fetch(
-          `https://api.cloudinary.com/v1_1/${cloudName}/image/upload`,
-          { method: 'POST', body: formData }
-        );
-        const data = await res.json();
-        if (!res.ok || !data.secure_url) {
-          throw new Error(data?.error?.message || 'Image upload failed');
-        }
-        setImage(data.secure_url);
-        showToast('Product image uploaded.');
-        return;
+      const uploadedUrls: string[] = [];
+      for (const file of list) {
+        const url = await uploadSingleToImgBB(file, imgbbKey);
+        uploadedUrls.push(url);
       }
 
-      const imgbbKey = process.env.NEXT_PUBLIC_IMGBB_API_KEY;
-      if (imgbbKey) {
-        const formData = new FormData();
-        formData.append('image', file);
-
-        const res = await fetch(
-          `https://api.imgbb.com/1/upload?key=${imgbbKey}`,
-          { method: 'POST', body: formData }
-        );
-        const data = await res.json();
-        if (!res.ok || !data?.data?.url) {
-          throw new Error('Image upload failed');
-        }
-        setImage(data.data.url);
-        showToast('Product image uploaded.');
-        return;
-      }
-
-      setError(
-        'Upload preset configured nei—nicher Image URL box-e direct URL paste koro.'
-      );
+      setImages((prev) => [...prev, ...uploadedUrls]);
+      showToast(`${uploadedUrls.length} image(s) uploaded to ImgBB.`);
     } catch (err: any) {
-      setError(err?.message || 'Failed to upload image');
+      setError(err?.message || 'Failed to upload image(s)');
     } finally {
       setUploadingImage(false);
     }
+  };
+
+  const handleAddUrl = () => {
+    const trimmed = imageUrlInput.trim();
+    if (!trimmed) return;
+
+    if (images.length >= MAX_FILES) {
+      setError(`Maximum ${MAX_FILES} images allowed per product.`);
+      return;
+    }
+
+    setError('');
+    setImages((prev) => [...prev, trimmed]);
+    setImageUrlInput('');
+  };
+
+  const handleRemoveImage = (indexToRemove: number) => {
+    setImages((prev) => prev.filter((_, idx) => idx !== indexToRemove));
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -133,7 +161,8 @@ export default function AddProductPage() {
           discountPrice: numericDiscount,
           unit: unit.trim(),
           stock: numericStock,
-          image: image.trim() || undefined,
+          image: images[0] || undefined,
+          images,
         }),
       });
 
@@ -148,9 +177,7 @@ export default function AddProductPage() {
   };
 
   if (authLoading) {
-    return (
-      <div className="h-80 animate-pulse rounded-3xl bg-green-50" />
-    );
+    return <div className="h-80 animate-pulse rounded-3xl bg-green-50" />;
   }
 
   if (!user || (user.role !== 'store_manager' && user.role !== 'admin')) {
@@ -333,39 +360,74 @@ export default function AddProductPage() {
 
         <div className="space-y-3 rounded-2xl border border-dashed border-green-200 bg-green-50/40 p-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <label className="text-sm font-medium text-slate-700">
-              Product Image
-            </label>
+            <div>
+              <label className="text-sm font-medium text-slate-700">
+                Product Images ({images.length}/{MAX_FILES})
+              </label>
+              <p className="text-xs text-slate-500">
+                First image will be used as the main thumbnail
+              </p>
+            </div>
             <label className="cursor-pointer rounded-full bg-white px-3.5 py-1.5 text-xs font-semibold text-green-700 ring-1 ring-green-200 hover:bg-green-50">
-              {uploadingImage ? 'Uploading...' : 'Upload File'}
+              {uploadingImage ? 'Uploading...' : 'Upload Files'}
               <input
                 type="file"
                 accept="image/*"
+                multiple
                 className="hidden"
-                disabled={uploadingImage}
+                disabled={uploadingImage || images.length >= MAX_FILES}
                 onChange={(e) => {
-                  const file = e.target.files?.[0];
-                  if (file) handleImageUpload(file);
+                  if (e.target.files?.length) {
+                    handleMultipleImageUpload(e.target.files);
+                  }
+                  e.target.value = '';
                 }}
               />
             </label>
           </div>
 
-          <input
-            type="url"
-            value={image}
-            onChange={(e) => setImage(e.target.value)}
-            placeholder="Or paste image URL (https://...)"
-            className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm outline-none focus:border-green-500"
-          />
+          <div className="flex gap-2">
+            <input
+              type="url"
+              value={imageUrlInput}
+              onChange={(e) => setImageUrlInput(e.target.value)}
+              placeholder="Or paste image URL (https://...)"
+              className="flex-1 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm outline-none focus:border-green-500"
+            />
+            <button
+              type="button"
+              onClick={handleAddUrl}
+              disabled={uploadingImage || images.length >= MAX_FILES}
+              className="rounded-xl border border-green-200 bg-white px-4 py-2.5 text-sm font-semibold text-green-700 hover:bg-green-50 disabled:opacity-50"
+            >
+              Add URL
+            </button>
+          </div>
 
-          {image && (
-            <div className="pt-1">
-              <img
-                src={image}
-                alt="Preview"
-                className="h-32 w-32 rounded-xl border border-slate-200 object-cover"
-              />
+          {images.length > 0 && (
+            <div className="grid grid-cols-3 gap-3 pt-1 sm:grid-cols-4">
+              {images.map((url, idx) => (
+                <div key={`${url}-${idx}`} className="group relative">
+                  <img
+                    src={url}
+                    alt={`Preview ${idx + 1}`}
+                    className="h-24 w-full rounded-xl border border-slate-200 object-cover"
+                  />
+                  {idx === 0 && (
+                    <span className="absolute bottom-1.5 left-1.5 rounded-md bg-emerald-700/90 px-1.5 py-0.5 text-[10px] font-semibold text-white">
+                      Cover
+                    </span>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => handleRemoveImage(idx)}
+                    aria-label={`Remove image ${idx + 1}`}
+                    className="absolute right-1.5 top-1.5 rounded-full bg-slate-900/75 px-2 py-0.5 text-xs font-semibold text-white hover:bg-red-600"
+                  >
+                    ×
+                  </button>
+                </div>
+              ))}
             </div>
           )}
         </div>

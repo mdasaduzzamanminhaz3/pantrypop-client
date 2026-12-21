@@ -56,12 +56,24 @@ export async function getProducts(params?: {
 export async function getProductById(id: string): Promise<Product | null> {
   try {
     const res = await apiRequest<{ data?: Product } | Product>(`/products/${id}`);
-    return (res as { data?: Product })?.data ?? (res as Product) ?? null;
+    const raw = (res as { data?: Product })?.data ?? (res as Product) ?? null;
+    if (!raw) return null;
+
+    const images = Array.isArray((raw as any).images)
+      ? (raw as any).images.filter(
+          (u: unknown): u is string => typeof u === 'string' && u.trim().length > 0
+        )
+      : [];
+
+    return {
+      ...raw,
+      image: raw.image || images[0] || '',
+      images,
+    } as Product;
   } catch {
     return null;
   }
 }
-
 export async function getRelatedProducts(
   category?: string,
   excludeId?: string

@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import {
@@ -19,7 +19,7 @@ import { ProductCard } from '@/components/products/ProductCard';
 import { useApp } from '@/context/AppContext';
 
 interface ProductDetailsClientProps {
-  product: Product;
+  product: Product & { images?: string[] };
   relatedProducts: Product[];
   user: AuthUser | null;
   onAddToCart?: (product: Product, quantity: number) => Promise<void> | void;
@@ -37,12 +37,38 @@ export function ProductDetailsClient({
 
   const activeUser = contextUser ?? user;
 
+  const galleryImages = useMemo(() => {
+    const rawList = [
+      ...(product.image ? [product.image] : []),
+      ...(Array.isArray(product.images) ? product.images : []),
+    ];
+
+    const seen = new Set<string>();
+    const cleaned: string[] = [];
+    for (const url of rawList) {
+      const trimmed = typeof url === 'string' ? url.trim() : '';
+      if (trimmed && !seen.has(trimmed)) {
+        seen.add(trimmed);
+        cleaned.push(trimmed);
+      }
+    }
+    return cleaned;
+  }, [product.images, product.image]);
+
+  const [activeImageIndex, setActiveImageIndex] = useState(0);
   const [quantity, setQuantity] = useState(1);
   const [submitting, setSubmitting] = useState<'cart' | 'buy' | null>(null);
   const [feedback, setFeedback] = useState<{
     type: 'success' | 'error';
     text: string;
   } | null>(null);
+
+  useEffect(() => {
+    setActiveImageIndex(0);
+    setQuantity(1);
+  }, [product._id]);
+
+  const activeImage = galleryImages[activeImageIndex] || galleryImages[0] || '';
 
   const hasDiscount =
     typeof product.discountPrice === 'number' &&
@@ -176,37 +202,71 @@ export function ProductDetailsClient({
 
         {/* Main Showcase Card */}
         <div className="grid overflow-hidden rounded-3xl bg-white shadow-[0_10px_36px_rgba(22,163,74,0.07)] lg:grid-cols-12">
-          {/* Image Column */}
-          <div className="relative flex items-center justify-center bg-green-50/60 lg:col-span-6">
-            <div className="aspect-[4/3] w-full overflow-hidden lg:aspect-auto lg:h-full">
-              {product.image ? (
+          {/* Image Column: Top Main Image + Bottom Thumbnails */}
+          <div className="flex flex-col bg-green-50/50 p-4 sm:p-5 lg:col-span-6">
+            <div className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl bg-green-50">
+              {activeImage ? (
                 <img
-                  src={product.image}
-                  alt={product.name}
+                  src={activeImage}
+                  alt={`${product.name} - photo ${activeImageIndex + 1}`}
                   className="h-full w-full object-cover object-center"
                 />
               ) : (
-                <div className="flex h-full min-h-[320px] w-full items-center justify-center text-green-300">
+                <div className="flex h-full w-full items-center justify-center text-green-300">
                   <Package className="h-16 w-16" />
                 </div>
               )}
+
+              {hasDiscount && (
+                <span className="absolute left-3.5 top-3.5 rounded-full bg-green-600 px-3 py-1 text-xs font-semibold text-white shadow-sm">
+                  {discountPercent}% OFF
+                </span>
+              )}
+
+              <span
+                className={`absolute right-3.5 top-3.5 rounded-full px-3 py-1 text-xs font-semibold backdrop-blur-sm ${
+                  inStock
+                    ? 'bg-white/95 text-green-700'
+                    : 'bg-slate-900/80 text-white'
+                }`}
+              >
+                {inStock ? `In Stock (${product.stock} left)` : 'Out of Stock'}
+              </span>
+
+              {galleryImages.length > 0 && (
+                <span className="absolute bottom-3 right-3.5 rounded-full bg-slate-900/75 px-3 py-1 text-xs font-medium text-white">
+                  {activeImageIndex + 1} / {galleryImages.length}
+                </span>
+              )}
             </div>
 
-            {hasDiscount && (
-              <span className="absolute left-5 top-5 rounded-full bg-green-600 px-3.5 py-1.5 text-xs font-semibold text-white shadow-sm">
-                {discountPercent}% OFF
-              </span>
+            {/* Bottom Thumbnails */}
+            {galleryImages.length > 0 && (
+              <div className="mt-3.5 flex items-center gap-2.5 overflow-x-auto pb-1">
+                {galleryImages.map((url, idx) => {
+                  const isActive = idx === activeImageIndex;
+                  return (
+                    <button
+                      key={`${url}-${idx}`}
+                      type="button"
+                      onClick={() => setActiveImageIndex(idx)}
+                      aria-label={`Show image ${idx + 1}`}
+                      className={`h-16 w-16 shrink-0 overflow-hidden rounded-xl border-2 transition ${
+                        isActive
+                          ? 'border-green-600 ring-2 ring-green-200'
+                          : 'border-slate-200 opacity-75 hover:opacity-100'
+                      }`}
+                    >
+                      <img
+                        src={url}
+                        alt={`${product.name} thumbnail ${idx + 1}`}
+                        className="h-full w-full object-cover"
+                      />
+                    </button>
+                  );
+                })}
+              </div>
             )}
-
-            <span
-              className={`absolute right-5 top-5 rounded-full px-3.5 py-1.5 text-xs font-semibold backdrop-blur-sm ${
-                inStock
-                  ? 'bg-white/95 text-green-700'
-                  : 'bg-slate-900/80 text-white'
-              }`}
-            >
-              {inStock ? `In Stock (${product.stock} left)` : 'Out of Stock'}
-            </span>
           </div>
 
           {/* Info Column */}
