@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState, useEffect } from 'react';
+import { useMemo, useState, useEffect, useCallback } from 'react';
 import { useRouter, useSearchParams, usePathname } from 'next/navigation';
 import {
   Search,
@@ -10,22 +10,21 @@ import {
   ChevronRight,
 } from 'lucide-react';
 import { Product } from '@/lib/types';
+import { PRODUCT_CATEGORIES } from '@/lib/constants';
 import { ProductCard } from '@/components/products/ProductCard';
 import { useApp } from '@/context/AppContext';
-
-const CATEGORIES = [
-  'All',
-  'Fruits',
-  'Vegetables',
-  'Dairy & Eggs',
-  'Grains & Rice',
-  'Grocery',
-];
+import { apiRequest } from '@/lib/api';
 
 const ITEMS_PER_PAGE = 8;
 
 interface ShopClientProps {
   initialProducts: Product[];
+}
+
+interface ProductsApiResponse {
+  data?: Product[] | { products?: Product[]; meta?: { totalPages?: number; total?: number } };
+  products?: Product[];
+  meta?: { totalPages?: number; total?: number };
 }
 
 export function ShopClient({ initialProducts }: ShopClientProps) {
@@ -38,22 +37,139 @@ export function ShopClient({ initialProducts }: ShopClientProps) {
   const initialSearch = searchParams.get('search') || '';
   const initialSort = searchParams.get('sort') || 'newest';
 
+  const [products, setProducts] = useState<Product[]>(initialProducts);
   const [selectedCategory, setSelectedCategory] = useState(initialCategory);
   const [searchQuery, setSearchQuery] = useState(initialSearch);
+  const [debouncedSearch, setDebouncedSearch] = useState(initialSearch);
   const [sortBy, setSortBy] = useState(initialSort);
   const [currentPage, setCurrentPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(
+    Math.max(1, Math.ceil(initialProducts.length / ITEMS_PER_PAGE))
+  );
+  const [loadingProducts, setLoadingProducts] = useState(false);
   const [addingId, setAddingId] = useState<string | null>(null);
   const [toast, setToast] = useState<{
     type: 'success' | 'error';
     text: string;
   } | null>(null);
 
+  // Backend categories + shared constants merge (no duplicates)
+  const categories = useMemo(() => {
+    const map = new Map<string, string>();
+    for (const cat of PRODUCT_CATEGORIES) {
+      map.set(cat.toLowerCase(), cat);
+    }
+    for (const p of initialProducts) {
+      if (p.category?.trim()) {
+        const key = p.category.trim().toLowerCase();
+        if (!map.has(key)) map.set(key, p.category.trim());
+      }
+    }
+    return ['All', ...Array.from(map.values())];
+  }, [initialProducts]);
+
+  useEffect(() => {
+    const t = window.setTimeout(() => {
+      setDebouncedSearch(searchQuery.trim());
+    }, 300);
+    return () => window.clearTimeout(t);
+  }, [searchQuery]);
+
   useEffect(() => {
     setSelectedCategory(searchParams.get('category') || 'All');
-    setSearchQuery(searchParams.get('search') || '');
+    const q = searchParams.get('search') || '';
+    setSearchQuery(q);
+    setDebouncedSearch(q);
     setSortBy(searchParams.get('sort') || 'newest');
     setCurrentPage(1);
   }, [searchParams]);
+
+  const updateUrl = useCallback(
+    (cat: string, search: string, sort: string) => {
+      const params = new URLSearchParams();
+      if (cat && cat !== 'All') params.set('category', cat);
+      if (search.trim()) params.set('search', search.trim());
+      if (sort && sort !== 'newest') params.set('sort', sort);
+      const qs = params.toString();
+      router.replace(`${pathname}${qs ? `?${qs}` : ''}`, { scroll: false });
+    },
+    [pathname, router]
+  );
+
+  const fetchFromBackend = useCallback(async () => {
+    const params = new URLSearchParams({
+      page: String(currentPage),
+      limit: String(ITEMS_PER_PAGE),
+    });
+
+    if (selectedCategory !== 'All') {
+      params.set('category', selectedCategory);
+    }
+    if (debouncedSearch) {
+      params.set('search', debouncedSearch);
+    }
+    if (sortBy && sortBy !== 'newest') {
+      // Backend sortMap expects price_asc / price_desc
+      const backendSort =
+        sortBy === 'price-asc'
+          ? 'price_asc'
+          : sortBy === 'price-desc'
+            ? 'price_desc'
+            : sortBy;
+      params.set('sort', backendSort);
+    }
+
+    setLoadingProducts(true);
+    try {
+      const res = await apiRequest<ProductsApiResponse>(
+        `/products?${params.toString()}`
+      );
+      const list = Array.isArray(res?.data)
+        ? res.data
+        : res?.data && 'products' in res.data && Array.isArray(res.data.products)
+          ? res.data.products
+          : Array.isArray(res?.products)
+            ? res.products
+            : [];
+
+      const meta =
+        (res?.data && 'meta' in res.data ? res.data.meta : undefined) ||
+        res?.meta;
+
+      setProducts(list);
+      setTotalPages(Math.max(1, meta?.totalPages ?? 1));
+    } catch {
+      // Fallback to local filtering if backend query fails
+      let list = [...initialProducts];
+      if (selectedCategory !== 'All') {
+        list = list.filter(
+          (p) => p.category.toLowerCase() === selectedCategory.toLowerCase()
+        );
+      }
+      if (debouncedSearch) {
+        const q = debouncedSearch.toLowerCase();
+        list = list.filter(
+          (p) =>
+            p.name.toLowerCase().includes(q) ||
+            (p.storeName || '').toLowerCase().includes(q) ||
+            p.category.toLowerCase().includes(q)
+        );
+      }
+      setTotalPages(Math.max(1, Math.ceil(list.length / ITEMS_PER_PAGE)));
+      setProducts(
+        list.slice(
+          (currentPage - 1) * ITEMS_PER_PAGE,
+          currentPage * ITEMS_PER_PAGE
+        )
+      );
+    } finally {
+      setLoadingProducts(false);
+    }
+  }, [currentPage, selectedCategory, debouncedSearch, sortBy, initialProducts]);
+
+  useEffect(() => {
+    void fetchFromBackend();
+  }, [fetchFromBackend]);
 
   const showToast = (type: 'success' | 'error', text: string) => {
     setToast({ type, text });
@@ -83,59 +199,6 @@ export function ShopClient({ initialProducts }: ShopClientProps) {
     }
   };
 
-  const updateUrl = (cat: string, search: string, sort: string) => {
-    const params = new URLSearchParams();
-    if (cat && cat !== 'All') params.set('category', cat);
-    if (search.trim()) params.set('search', search.trim());
-    if (sort && sort !== 'newest') params.set('sort', sort);
-    const qs = params.toString();
-    router.replace(`/shop${qs ? `?${qs}` : ''}`, { scroll: false });
-  };
-
-  const filteredProducts = useMemo(() => {
-    let list = [...initialProducts];
-
-    if (selectedCategory !== 'All') {
-      list = list.filter(
-        (p) => p.category.toLowerCase() === selectedCategory.toLowerCase()
-      );
-    }
-
-    if (searchQuery.trim()) {
-      const q = searchQuery.toLowerCase();
-      list = list.filter(
-        (p) =>
-          p.name.toLowerCase().includes(q) ||
-          (p.storeName || '').toLowerCase().includes(q) ||
-          p.category.toLowerCase().includes(q)
-      );
-    }
-
-    const getEffectivePrice = (p: Product) =>
-      typeof p.discountPrice === 'number' &&
-      p.discountPrice > 0 &&
-      p.discountPrice < p.price
-        ? p.discountPrice
-        : p.price;
-
-    if (sortBy === 'price' || sortBy === 'price-asc') {
-      list.sort((a, b) => getEffectivePrice(a) - getEffectivePrice(b));
-    } else if (sortBy === 'price-desc') {
-      list.sort((a, b) => getEffectivePrice(b) - getEffectivePrice(a));
-    }
-
-    return list;
-  }, [initialProducts, selectedCategory, searchQuery, sortBy]);
-
-  const totalPages = Math.max(
-    1,
-    Math.ceil(filteredProducts.length / ITEMS_PER_PAGE)
-  );
-  const paginatedProducts = filteredProducts.slice(
-    (currentPage - 1) * ITEMS_PER_PAGE,
-    currentPage * ITEMS_PER_PAGE
-  );
-
   const handleCategoryChange = (cat: string) => {
     setSelectedCategory(cat);
     setCurrentPage(1);
@@ -157,9 +220,10 @@ export function ShopClient({ initialProducts }: ShopClientProps) {
   const handleReset = () => {
     setSelectedCategory('All');
     setSearchQuery('');
+    setDebouncedSearch('');
     setSortBy('newest');
     setCurrentPage(1);
-    router.replace('/shop', { scroll: false });
+    router.replace(pathname, { scroll: false });
   };
 
   return (
@@ -185,9 +249,9 @@ export function ShopClient({ initialProducts }: ShopClientProps) {
                 Explore All Products
               </h1>
               <p className="text-sm text-slate-600">
-                Showing {filteredProducts.length} fresh item
-                {filteredProducts.length === 1 ? '' : 's'} from verified local
-                stores.
+                {selectedCategory === 'All'
+                  ? 'Showing fresh items from verified local stores.'
+                  : `Filtered by ${selectedCategory}.`}
               </p>
             </div>
 
@@ -219,7 +283,7 @@ export function ShopClient({ initialProducts }: ShopClientProps) {
           </div>
 
           <div className="mt-6 flex flex-wrap gap-2">
-            {CATEGORIES.map((category) => {
+            {categories.map((category) => {
               const isActive =
                 selectedCategory.toLowerCase() === category.toLowerCase();
               return (
@@ -240,7 +304,16 @@ export function ShopClient({ initialProducts }: ShopClientProps) {
           </div>
         </div>
 
-        {paginatedProducts.length === 0 ? (
+        {loadingProducts ? (
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            {Array.from({ length: 4 }).map((_, i) => (
+              <div
+                key={i}
+                className="h-72 animate-pulse rounded-3xl bg-green-50/70 ring-1 ring-green-100"
+              />
+            ))}
+          </div>
+        ) : products.length === 0 ? (
           <div className="flex flex-col items-center justify-center rounded-3xl bg-green-50/40 px-6 py-16 text-center shadow-[0_6px_24px_rgba(22,163,74,0.04)]">
             <span className="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-white text-green-600 shadow-xs">
               <ShoppingBag className="h-6 w-6" />
@@ -261,7 +334,7 @@ export function ShopClient({ initialProducts }: ShopClientProps) {
           </div>
         ) : (
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {paginatedProducts.map((product) => (
+            {products.map((product) => (
               <div
                 key={product._id}
                 className={addingId === product._id ? 'opacity-70' : ''}

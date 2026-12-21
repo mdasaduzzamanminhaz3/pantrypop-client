@@ -24,9 +24,9 @@ export default async function ProductDetailsPage({ params }: PageProps) {
     notFound();
   }
 
-  if (!user) {
-    redirect(`/login?redirect=${encodeURIComponent(`/shop/${id}`)}`);
-  }
+  // if (!user) {
+  //   redirect(`/login?redirect=${encodeURIComponent(`/shop/${id}`)}`);
+  // }
 
   const relatedProducts = await getRelatedProducts(
     product.category,

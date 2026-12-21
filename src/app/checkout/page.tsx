@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { loadStripe } from '@stripe/stripe-js';
 import { Elements } from '@stripe/react-stripe-js';
+import { toast } from 'sonner';
 import { apiRequest } from '@/lib/api';
 import { useApp } from '@/context/AppContext';
 import { StripeCheckoutBox } from '@/components/StripeCheckoutBox';
@@ -65,11 +66,33 @@ interface OrderByIdResponse {
 
 interface IntentResponse {
   clientSecret?: string;
+  paymentIntentId?: string;
   data?: {
     clientSecret?: string;
-    data?: { clientSecret?: string };
+    paymentIntentId?: string;
+    data?: {
+      clientSecret?: string;
+      paymentIntentId?: string;
+    };
   };
 }
+
+const getErrorMessage = (err: unknown, fallback: string): string => {
+  if (err && typeof err === 'object') {
+    const anyErr = err as {
+      message?: string;
+      response?: { data?: { message?: string } };
+      data?: { message?: string };
+    };
+    return (
+      anyErr.response?.data?.message ||
+      anyErr.data?.message ||
+      anyErr.message ||
+      fallback
+    );
+  }
+  return fallback;
+};
 
 export default function CheckoutPage() {
   const router = useRouter();
@@ -82,10 +105,10 @@ export default function CheckoutPage() {
   const [postalCode, setPostalCode] = useState('');
   const [paymentMethod, setPaymentMethod] = useState<'cod' | 'stripe'>('cod');
   const [submitting, setSubmitting] = useState(false);
-  const [error, setError] = useState('');
 
   const [clientSecret, setClientSecret] = useState<string | null>(null);
   const [pendingOrderId, setPendingOrderId] = useState<string | null>(null);
+  const [paymentIntentId, setPaymentIntentId] = useState<string | null>(null);
   const [orderDetails, setOrderDetails] = useState<OrderDetails | null>(null);
   const [loadingOrder, setLoadingOrder] = useState(false);
 
@@ -103,10 +126,9 @@ export default function CheckoutPage() {
     []
   );
 
-   if (authLoading) {
+  if (authLoading) {
     return <CheckoutSkeleton />;
   }
-
 
   if (!user) {
     return (
@@ -216,7 +238,6 @@ export default function CheckoutPage() {
 
   const handleCheckout = async (e: React.FormEvent) => {
     e.preventDefault();
-    setError('');
     setSubmitting(true);
 
     try {
@@ -242,6 +263,9 @@ export default function CheckoutPage() {
       await refreshCart();
 
       if (paymentMethod === 'cod') {
+        toast.success('Order placed successfully', {
+          description: 'Cash on Delivery order confirmed. Redirecting to orders...',
+        });
         router.push('/dashboard/customer/orders');
         router.refresh();
         return;
@@ -275,6 +299,12 @@ export default function CheckoutPage() {
         intentRes?.data?.clientSecret ||
         intentRes?.data?.data?.clientSecret;
 
+      const intentId =
+        intentRes?.paymentIntentId ||
+        intentRes?.data?.paymentIntentId ||
+        intentRes?.data?.data?.paymentIntentId ||
+        null;
+
       if (!secret) {
         throw new Error('Failed to receive Stripe clientSecret');
       }
@@ -284,17 +314,51 @@ export default function CheckoutPage() {
       }
 
       setPendingOrderId(orderId);
+      setPaymentIntentId(intentId);
       setClientSecret(secret);
+      toast.info('Payment session ready', {
+        description: 'Enter your card details to complete the order.',
+      });
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : 'Checkout failed');
+      toast.error('Checkout failed', {
+        description: getErrorMessage(
+          err,
+          'Could not process your checkout. Please try again.'
+        ),
+      });
     } finally {
       setLoadingOrder(false);
       setSubmitting(false);
     }
   };
 
-  const finishStripeOrder = async () => {
+  // UPDATED: Confirm payment in backend before redirecting
+  const finishStripeOrder = async (confirmedIntentId?: string) => {
+    const intentIdToConfirm = confirmedIntentId || paymentIntentId;
+
+    if (pendingOrderId && intentIdToConfirm) {
+      try {
+        await apiRequest('/payments/confirm', {
+          method: 'POST',
+          body: JSON.stringify({
+            orderId: pendingOrderId,
+            paymentIntentId: intentIdToConfirm,
+          }),
+        });
+      } catch (err: unknown) {
+        toast.warning('Payment completed, syncing status', {
+          description: getErrorMessage(
+            err,
+            'Webhook or confirmation is still updating your order.'
+          ),
+        });
+      }
+    }
+
     await refreshCart();
+    toast.success('Payment successful', {
+      description: 'Your card payment is complete and order is confirmed.',
+    });
     router.push(
       `/dashboard/customer/orders?orderId=${pendingOrderId}&payment=success`
     );
@@ -433,12 +497,6 @@ export default function CheckoutPage() {
   return (
     <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6">
       <h1 className="mb-6 text-2xl font-bold text-slate-900">Checkout</h1>
-
-      {error && (
-        <div className="mb-5 rounded-2xl bg-red-50 px-4 py-3 text-sm text-red-600">
-          {error}
-        </div>
-      )}
 
       <form
         onSubmit={handleCheckout}

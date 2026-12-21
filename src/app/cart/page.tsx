@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Minus, Plus, ShoppingBag, Trash2 } from 'lucide-react';
+import { toast } from 'sonner';
 import { CartApi, CartResponseData } from '@/lib/cart-api';
 import { CartSummary } from '@/components/cart/CartSummary';
 import { useApp } from '@/context/AppContext';
@@ -15,6 +16,23 @@ const EMPTY_CART: CartResponseData = {
   subtotal: 0,
 };
 
+const getErrorMessage = (err: unknown, fallback: string): string => {
+  if (err && typeof err === 'object') {
+    const anyErr = err as {
+      message?: string;
+      response?: { data?: { message?: string } };
+      data?: { message?: string };
+    };
+    return (
+      anyErr.response?.data?.message ||
+      anyErr.data?.message ||
+      anyErr.message ||
+      fallback
+    );
+  }
+  return fallback;
+};
+
 export default function CartPage() {
   const router = useRouter();
   const { user, authLoading, refreshCart } = useApp();
@@ -22,7 +40,6 @@ export default function CartPage() {
   const [loading, setLoading] = useState(true);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [clearing, setClearing] = useState(false);
-  const [error, setError] = useState('');
 
   const role = (user?.role || '').toLowerCase();
   const isCustomer = role === 'customer';
@@ -30,11 +47,15 @@ export default function CartPage() {
   const loadCart = useCallback(async () => {
     try {
       setLoading(true);
-      setError('');
       const res = await CartApi.getCart();
       setCart(res?.data ?? EMPTY_CART);
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : 'Failed to load cart');
+      toast.error('Failed to load cart', {
+        description: getErrorMessage(
+          err,
+          'Please check your connection and try again.'
+        ),
+      });
     } finally {
       setLoading(false);
     }
@@ -42,6 +63,7 @@ export default function CartPage() {
 
   useEffect(() => {
     if (authLoading) return;
+    
     if (user && isCustomer) {
       void loadCart();
     } else {
@@ -49,30 +71,51 @@ export default function CartPage() {
     }
   }, [authLoading, user, isCustomer, loadCart]);
 
-  const handleUpdateQty = async (productId: string, nextQty: number) => {
+  const handleUpdateQty = async (
+    productId: string,
+    productName: string,
+    nextQty: number,
+    stock?: number
+  ) => {
     if (nextQty < 1) return;
+
+    if (typeof stock === 'number' && nextQty > stock) {
+      toast.warning('Stock limit reached', {
+        description: `Only ${stock} item(s) of ${productName} available in stock.`,
+      });
+      return;
+    }
+
     try {
       setBusyId(productId);
-      setError('');
       const res = await CartApi.updateItem(productId, nextQty);
       setCart(res?.data ?? EMPTY_CART);
       await refreshCart();
+      toast.success('Cart updated', {
+        description: `${productName} quantity set to ${nextQty}.`,
+      });
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : 'Could not update quantity');
+      toast.error('Could not update quantity', {
+        description: getErrorMessage(err, 'Please try again in a moment.'),
+      });
     } finally {
       setBusyId(null);
     }
   };
 
-  const handleRemove = async (productId: string) => {
+  const handleRemove = async (productId: string, productName: string) => {
     try {
       setBusyId(productId);
-      setError('');
       const res = await CartApi.removeItem(productId);
       setCart(res?.data ?? EMPTY_CART);
       await refreshCart();
+      toast.success('Item removed', {
+        description: `${productName} has been removed from your cart.`,
+      });
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : 'Could not remove item');
+      toast.error('Could not remove item', {
+        description: getErrorMessage(err, 'Please try again in a moment.'),
+      });
     } finally {
       setBusyId(null);
     }
@@ -81,21 +124,24 @@ export default function CartPage() {
   const handleClearCart = async () => {
     try {
       setClearing(true);
-      setError('');
       const res = await CartApi.clearCart();
       setCart(res?.data ?? EMPTY_CART);
       await refreshCart();
+      toast.success('Cart cleared', {
+        description: 'All items have been removed from your cart.',
+      });
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : 'Could not clear cart');
+      toast.error('Could not clear cart', {
+        description: getErrorMessage(err, 'Please try again in a moment.'),
+      });
     } finally {
       setClearing(false);
     }
   };
 
-   if (authLoading || loading) {
+  if (authLoading || loading) {
     return <CartSkeleton />;
   }
-
 
   if (!user) {
     return (
@@ -175,12 +221,6 @@ export default function CartPage() {
         </Link>
       </div>
 
-      {error && (
-        <div className="mb-5 rounded-2xl bg-red-50 px-4 py-3 text-sm text-red-600">
-          {error}
-        </div>
-      )}
-
       <div className="grid gap-8 lg:grid-cols-12">
         <div className="space-y-4 lg:col-span-8">
           {cart.items.map((item) => {
@@ -220,7 +260,9 @@ export default function CartPage() {
                   <button
                     type="button"
                     disabled={disabled || item.quantity <= 1}
-                    onClick={() => handleUpdateQty(p._id, item.quantity - 1)}
+                    onClick={() =>
+                      handleUpdateQty(p._id, p.name, item.quantity - 1, p.stock)
+                    }
                     className="rounded-full border border-slate-200 p-2 hover:bg-green-50 disabled:opacity-40"
                     aria-label="Decrease quantity"
                   >
@@ -232,7 +274,9 @@ export default function CartPage() {
                   <button
                     type="button"
                     disabled={disabled || atStockLimit}
-                    onClick={() => handleUpdateQty(p._id, item.quantity + 1)}
+                    onClick={() =>
+                      handleUpdateQty(p._id, p.name, item.quantity + 1, p.stock)
+                    }
                     className="rounded-full border border-slate-200 p-2 hover:bg-green-50 disabled:opacity-40"
                     aria-label="Increase quantity"
                   >
@@ -247,7 +291,7 @@ export default function CartPage() {
                   <button
                     type="button"
                     disabled={disabled}
-                    onClick={() => handleRemove(p._id)}
+                    onClick={() => handleRemove(p._id, p.name)}
                     className="rounded-full p-2 text-slate-400 hover:bg-red-50 hover:text-red-600 disabled:opacity-40"
                     aria-label="Remove item"
                   >
