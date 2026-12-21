@@ -68,18 +68,21 @@ export interface AdminOverviewData {
 }
 
 export interface AdminTransactionItem {
-  orderId: string;
-  transactionId: string | null;
-  customer: {
-    _id: string;
-    name: string;
-    email: string;
-  } | null;
-  amount: number;
+  _id?: string;
+  id?: string;
+  orderId?: string;
+  orderNumber?: string;
+  transactionId?: string;
+  customerName?: string;
+  customerEmail?: string;
+  storeName?: string;
+  paymentMethod?: string;
   paymentStatus: string;
-  orderStatus: string;
+  orderStatus?: string;
+  amount: number;
   createdAt?: string;
 }
+
 
 
 export interface StoreManagerItem {
@@ -92,3 +95,4 @@ export interface StoreManagerItem {
   isActive: boolean;
   createdAt?: string;
 }
+

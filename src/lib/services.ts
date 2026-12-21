@@ -162,25 +162,30 @@ export async function getAdminOverview(
   }
 }
 
-export async function getAdminTransactions(
-  paymentStatus?: string,
-  cookieHeader?: string
-): Promise<AdminTransactionItem[]> {
-  try {
-    const query =
-      paymentStatus && paymentStatus !== 'all'
-        ? `?paymentStatus=${encodeURIComponent(paymentStatus)}`
-        : '';
-    const res = await apiRequest<{ data?: AdminTransactionItem[] }>(
-      `/dashboard/admin/transactions${query}`,
-      { cookieHeader }
-    );
-    return Array.isArray(res?.data) ? res.data : [];
-  } catch {
-    return [];
-  }
-}
+// export async function getAdminTransactions(
+//   paymentStatus?: string
+// ): Promise<AdminTransactionItem[]> {
+//   try {
+//     const query =
+//       paymentStatus && paymentStatus !== 'all'
+//         ? `?paymentStatus=${encodeURIComponent(paymentStatus)}`
+//         : '';
 
+//     const res = await apiRequest<
+//       | { data?: AdminTransactionItem[] | { transactions?: AdminTransactionItem[] } }
+//       | AdminTransactionItem[]
+//     >(`/dashboard/admin/transactions${query}`);
+
+//     if (Array.isArray(res)) return res;
+//     if (Array.isArray(res?.data)) return res.data;
+//     if (res?.data && Array.isArray(res.data.transactions)) {
+//       return res.data.transactions;
+//     }
+//     return [];
+//   } catch {
+//     return [];
+//   }
+// }
 
 
 export async function getStoreManagers(): Promise<StoreManagerItem[]> {
@@ -207,4 +212,55 @@ export async function toggleStoreManagerStatus(
     }
   );
   return res?.data ?? null;
+}
+
+
+export interface TransactionsPaginationMeta {
+  page: number;
+  limit: number;
+  total: number;
+  totalPages: number;
+  hasPrevPage: boolean;
+  hasNextPage: boolean;
+}
+
+export interface AdminTransactionsResponse {
+  transactions: AdminTransactionItem[];
+  pagination: TransactionsPaginationMeta;
+  summary?: { totalVolume?: number };
+}
+
+export async function getAdminTransactions(params: {
+  paymentStatus?: string;
+  search?: string;
+  page?: number;
+  limit?: number;
+}): Promise<AdminTransactionsResponse> {
+  const query = new URLSearchParams();
+  if (params.paymentStatus && params.paymentStatus !== 'all') {
+    query.set('paymentStatus', params.paymentStatus);
+  }
+  if (params.search?.trim()) {
+    query.set('search', params.search.trim());
+  }
+  query.set('page', String(params.page ?? 1));
+  query.set('limit', String(params.limit ?? 10));
+
+  const res = await apiRequest<{
+    data?: AdminTransactionItem[];
+    pagination?: TransactionsPaginationMeta;
+    summary?: { totalVolume?: number };
+  }>(`/dashboard/admin/transactions?${query.toString()}`);
+
+  const transactions = Array.isArray(res?.data) ? res.data : [];
+  const pagination: TransactionsPaginationMeta = res?.pagination ?? {
+    page: params.page ?? 1,
+    limit: params.limit ?? 10,
+    total: transactions.length,
+    totalPages: 1,
+    hasPrevPage: false,
+    hasNextPage: false,
+  };
+
+  return { transactions, pagination, summary: res?.summary };
 }
