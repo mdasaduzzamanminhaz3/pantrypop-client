@@ -4,6 +4,7 @@ import './globals.css';
 import { AppProvider } from '@/context/AppContext';
 import { LayoutShell } from '@/components/layout/LayoutShell';
 import { Toaster } from 'sonner';
+import { GroceryAssistantWidget } from '@/components/ai/GroceryAssistantWidget';
 
 const geistSans = Geist({
   variable: '--font-geist-sans',
@@ -30,7 +31,9 @@ export default function RootLayout({
     >
       <body className="flex min-h-full flex-col bg-white text-slate-900">
         <AppProvider>
-          <LayoutShell>{children}</LayoutShell>
+          <LayoutShell>{children}
+            <GroceryAssistantWidget />
+          </LayoutShell>
         </AppProvider>
         <Toaster position="top-right" richColors closeButton />
       </body>
