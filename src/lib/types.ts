@@ -1,5 +1,10 @@
 export type UserRole = 'customer' | 'store_manager' | 'admin';
 
+export interface AddToCartResult {
+  ok: boolean;
+  message?: string;
+}
+
 export interface Product {
   _id: string;
   name: string;
@@ -25,6 +30,7 @@ export interface AuthUser {
   name: string;
   email: string;
   role: UserRole;
+  image?: string;
   isActive?: boolean;
 }
 
@@ -83,8 +89,6 @@ export interface AdminTransactionItem {
   createdAt?: string;
 }
 
-
-
 export interface StoreManagerItem {
   _id: string;
   id?: string;
@@ -95,4 +99,3 @@ export interface StoreManagerItem {
   isActive: boolean;
   createdAt?: string;
 }
-

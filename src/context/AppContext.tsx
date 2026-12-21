@@ -1,7 +1,7 @@
 'use client';
 
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
-import { AuthUser } from '@/lib/types';
+import { AddToCartResult, AuthUser } from '@/lib/types';
 import { apiRequest } from '@/lib/api';
 
 interface AppContextType {
@@ -10,7 +10,7 @@ interface AppContextType {
   cartCount: number;
   refreshAuth: () => Promise<void>;
   refreshCart: () => Promise<void>;
-  addToCart: (productId: string, quantity?: number) => Promise<boolean>;
+  addToCart: (productId: string, quantity?: number) => Promise<AddToCartResult>;
   logout: () => Promise<void>;
 }
 
@@ -49,30 +49,33 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     }
   }, [refreshCart]);
 
-const addToCart = async (productId: string, quantity = 1): Promise<{ ok: boolean; message?: string }> => {
-  try {
-    const res = await apiRequest<{
-      message?: string;
-      data?: { totalItems?: number };
-      totalItems?: number;
-    }>('/cart/items', {
-      method: 'POST',
-      body: JSON.stringify({ productId, quantity }),
-    });
+  const addToCart = async (
+    productId: string,
+    quantity = 1
+  ): Promise<AddToCartResult> => {
+    try {
+      const res = await apiRequest<{
+        message?: string;
+        data?: { totalItems?: number };
+        totalItems?: number;
+      }>('/cart/items', {
+        method: 'POST',
+        body: JSON.stringify({ productId, quantity }),
+      });
 
-    const nextCount = res?.data?.totalItems ?? res?.totalItems;
-    if (typeof nextCount === 'number') {
-      setCartCount(nextCount);
-    } else {
-      await refreshCart();
+      const nextCount = res?.data?.totalItems ?? res?.totalItems;
+      if (typeof nextCount === 'number') {
+        setCartCount(nextCount);
+      } else {
+        await refreshCart();
+      }
+
+      return { ok: true, message: res?.message || 'Added to cart' };
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : 'Failed to add to cart';
+      return { ok: false, message };
     }
-
-    return { ok: true, message: res?.message || 'Added to cart' };
-  } catch (err: unknown) {
-    const message = err instanceof Error ? err.message : 'Failed to add to cart';
-    return { ok: false, message };
-  }
-};
+  };
 
   const logout = async () => {
     try {

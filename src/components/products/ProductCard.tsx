@@ -51,14 +51,14 @@ export function ProductCard({
       return;
     }
 
-    const ok = await addToCart(product._id, 1);
-    if (ok) {
+    const res = await addToCart(product._id, 1);
+    if (res.ok) {
       toast.success('Added to cart', {
         description: `${product.name} has been added to your cart.`,
       });
     } else {
       toast.error('Could not add to cart', {
-        description: 'Please check product stock or try again.',
+        description: res.message || 'Please check product stock or try again.',
       });
     }
   };
