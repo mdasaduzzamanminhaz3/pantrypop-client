@@ -36,12 +36,18 @@ interface OrdersResponse {
 const STATUS_OPTIONS = [
   'pending',
   'confirmed',
-  'processing',
-  'ready_for_delivery',
-  'out_for_delivery',
+  'shipped',
   'delivered',
   'cancelled',
 ] as const;
+
+const STATUS_LABELS: Record<(typeof STATUS_OPTIONS)[number], string> = {
+  pending: 'Pending',
+  confirmed: 'Confirmed',
+  shipped: 'Shipped',
+  delivered: 'Delivered',
+  cancelled: 'Cancelled',
+};
 
 export default function ManagerOrdersPage() {
   const { user, authLoading } = useApp();
@@ -79,28 +85,36 @@ export default function ManagerOrdersPage() {
     }
   }, [authLoading, user]);
 
-  const handleStatusChange = async (orderId: string, newStatus: string) => {
-    setUpdatingId(orderId);
-    setError('');
-    setMessage('');
+const handleStatusChange = async (orderId: string, newStatus: string) => {
+  setUpdatingId(orderId);
+  setError('');
+  setMessage('');
 
-    try {
-      if (newStatus === 'cancelled') {
-        await apiRequest(`/orders/${orderId}/cancel`, { method: 'PATCH' });
-      } else {
-        await apiRequest(`/orders/${orderId}/status`, {
-          method: 'PATCH',
-          body: JSON.stringify({ orderStatus: newStatus }),
-        });
+  try {
+    if (newStatus === 'cancelled') {
+      await apiRequest(`/orders/${orderId}/cancel`, { method: 'PATCH' });
+    } else {
+      const payload: { orderStatus: string; paymentStatus?: 'paid' } = {
+        orderStatus: newStatus,
+      };
+      if (newStatus === 'delivered') {
+        payload.paymentStatus = 'paid';
       }
-      setMessage('Order status updated.');
-      await fetchOrders();
-    } catch (err: any) {
-      setError(err?.message || 'Failed to update order status');
-    } finally {
-      setUpdatingId(null);
+
+      await apiRequest(`/orders/${orderId}/status`, {
+        method: 'PATCH',
+        body: JSON.stringify(payload),
+      });
     }
-  };
+
+    setMessage('Order status updated.');
+    await fetchOrders();
+  } catch (err: any) {
+    setError(err?.message || 'Failed to update order status');
+  } finally {
+    setUpdatingId(null);
+  }
+};
 
   if (authLoading || loading) {
     return (
@@ -205,11 +219,11 @@ export default function ManagerOrdersPage() {
                         }
                         className="rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-800 outline-none focus:border-green-500 disabled:opacity-60"
                       >
-                        {STATUS_OPTIONS.map((status) => (
-                          <option key={status} value={status}>
-                            {status.replaceAll('_', ' ')}
-                          </option>
-                        ))}
+                       {STATUS_OPTIONS.map((status) => (
+  <option key={status} value={status}>
+    {STATUS_LABELS[status]}
+  </option>
+))}
                       </select>
                     </td>
                   </tr>
