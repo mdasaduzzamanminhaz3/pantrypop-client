@@ -1,5 +1,5 @@
 import { apiRequest } from './api';
-import { AuthUser, Product } from './types';
+import { AuthUser, Product, StoreManagerItem } from './types';
 import {
   AdminOverviewData,
   AdminTransactionItem,
@@ -179,4 +179,32 @@ export async function getAdminTransactions(
   } catch {
     return [];
   }
+}
+
+
+
+export async function getStoreManagers(): Promise<StoreManagerItem[]> {
+  try {
+    const res = await apiRequest<
+      { data?: StoreManagerItem[] } | StoreManagerItem[]
+    >('/users/store-managers');
+    if (Array.isArray(res)) return res;
+    return Array.isArray(res?.data) ? res.data : [];
+  } catch {
+    return [];
+  }
+}
+
+export async function toggleStoreManagerStatus(
+  managerId: string,
+  isActive: boolean
+): Promise<StoreManagerItem | null> {
+  const res = await apiRequest<{ data?: StoreManagerItem }>(
+    `/users/${managerId}/status`,
+    {
+      method: 'PATCH',
+      body: JSON.stringify({ isActive }),
+    }
+  );
+  return res?.data ?? null;
 }

@@ -80,3 +80,15 @@ export interface AdminTransactionItem {
   orderStatus: string;
   createdAt?: string;
 }
+
+
+export interface StoreManagerItem {
+  _id: string;
+  id?: string;
+  name: string;
+  email: string;
+  role: string;
+  storeName?: string;
+  isActive: boolean;
+  createdAt?: string;
+}
