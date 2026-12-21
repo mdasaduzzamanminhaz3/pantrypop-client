@@ -4,7 +4,6 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import {
-  Leaf,
   LayoutDashboard,
   ShoppingBag,
   ShoppingCart,
@@ -61,11 +60,13 @@ export function DashboardShell({ user, children }: DashboardShellProps) {
   const pathname = usePathname();
   const router = useRouter();
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [imgError, setImgError] = useState(false);
 
   const rawRole = (user.role || 'customer').toLowerCase();
   const roleKey = rawRole === 'store_manager' ? 'manager' : rawRole;
   const displayRole = rawRole.replaceAll('_', ' ');
   const navItems = NAV_BY_ROLE[roleKey] || NAV_BY_ROLE.customer;
+  const userInitial = (user.name || 'U').charAt(0).toUpperCase();
 
   const allowedPrefix =
     roleKey === 'admin'
@@ -73,6 +74,10 @@ export function DashboardShell({ user, children }: DashboardShellProps) {
       : roleKey === 'manager'
         ? '/dashboard/manager'
         : '/dashboard/customer';
+
+  useEffect(() => {
+    setImgError(false);
+  }, [user.image]);
 
   useEffect(() => {
     if (pathname?.startsWith('/dashboard') && !pathname.startsWith(allowedPrefix)) {
@@ -93,12 +98,15 @@ export function DashboardShell({ user, children }: DashboardShellProps) {
     <div className="flex h-full flex-col justify-between bg-white px-4 py-6">
       <div className="space-y-8">
         <div className="flex items-center justify-between px-2">
-          <Link href="/" className="inline-flex items-center gap-2.5">
-            <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-green-50 text-green-600 ring-1 ring-green-100">
-              <Leaf className="h-4.5 w-4.5" />
-            </span>
+          {/* Logo & Brand */}
+          <Link href="/" className="flex shrink-0 items-center gap-2.5">
+            <img
+              src={'/logo1.png'}
+              alt="Pantrypop logo"
+              className="h-12 w-12 object-cover"
+            />
             <span className="text-lg font-bold tracking-tight text-slate-900">
-              Pantry<span className="text-green-600">pop</span>
+              PANTRY<span className="text-green-600">POP</span>
             </span>
           </Link>
           <button
@@ -145,15 +153,16 @@ export function DashboardShell({ user, children }: DashboardShellProps) {
 
       <div className="space-y-3 border-t border-slate-100 pt-4">
         <div className="flex items-center gap-3 rounded-xl bg-slate-50 p-2.5">
-          {user.image ? (
+          {user.image && !imgError ? (
             <img
               src={user.image}
               alt={user.name || 'User'}
+              onError={() => setImgError(true)}
               className="h-9 w-9 shrink-0 rounded-full object-cover"
             />
           ) : (
             <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-green-100 text-sm font-bold text-green-700">
-              {(user.name || 'U').charAt(0).toUpperCase()}
+              {userInitial}
             </span>
           )}
           <div className="min-w-0 flex-1">
@@ -229,9 +238,18 @@ export function DashboardShell({ user, children }: DashboardShellProps) {
               Browse Shop
             </Link>
             <div className="flex items-center gap-2 rounded-full bg-slate-50 py-1 pl-1 pr-3 ring-1 ring-slate-200/70">
-              <span className="flex h-7 w-7 items-center justify-center rounded-full bg-green-100 text-xs font-bold text-green-700">
-                {(user.name || 'U').charAt(0).toUpperCase()}
-              </span>
+              {user.image && !imgError ? (
+                <img
+                  src={user.image}
+                  alt={user.name || 'User'}
+                  onError={() => setImgError(true)}
+                  className="h-7 w-7 rounded-full object-cover"
+                />
+              ) : (
+                <span className="flex h-7 w-7 items-center justify-center rounded-full bg-green-100 text-xs font-bold text-green-700">
+                  {userInitial}
+                </span>
+              )}
               <span className="hidden max-w-[120px] truncate text-xs font-semibold text-slate-800 sm:block">
                 {user.name || 'User'}
               </span>

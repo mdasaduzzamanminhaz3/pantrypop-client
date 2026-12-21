@@ -8,14 +8,17 @@ export function Footer() {
         <div className="grid gap-10 px-6 py-12 sm:px-10 lg:grid-cols-4">
           {/* Brand */}
           <div className="space-y-3.5">
-            <Link href="/" className="inline-flex items-center gap-2.5">
-              <span className="flex h-9 w-9 items-center justify-center rounded-full bg-green-600 text-white shadow-sm">
-                <Leaf className="h-5 w-5" />
-              </span>
-              <span className="text-lg font-bold tracking-tight text-slate-900">
-                Pantry<span className="text-green-600">pop</span>
-              </span>
-            </Link>
+                      {/* Logo & Brand */}
+          <Link href="/" className="flex shrink-0 items-center gap-2.5">
+          <img
+              src={'/logo1.png'}
+              alt="Pantrypop logo"
+              className="h-12 w-12 object-cover "
+            />
+            <span className="text-lg font-bold tracking-tight text-slate-900">
+              PANTRY<span className="text-green-600">POP</span>
+            </span>
+          </Link>
             <p className="text-sm leading-relaxed text-slate-600">
               Fresh groceries, local orchards, and multi-store delivery crafted for everyday households.
             </p>
