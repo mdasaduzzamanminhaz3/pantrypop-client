@@ -551,10 +551,10 @@ export function GroceryAssistantWidget() {
             <span className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full border-2 border-white bg-green-400" />
           )}
         </span>
-        <span className="max-w-0 overflow-hidden whitespace-nowrap opacity-0 transition-all duration-300 ease-out group-hover:max-w-[260px] group-hover:px-2.5 group-hover:opacity-100 group-focus-visible:max-w-[260px] group-focus-visible:px-2.5 group-focus-visible:opacity-100">
-          {open
-            ? 'বন্ধ করুন'
-            : 'বাজারের যেকোনো জিজ্ঞাসা করুন, আমি সাহায্য করছি'}
+        {/* Short label: always visible on phones (no hover there),
+            expands on hover/focus on larger screens. */}
+        <span className="max-w-[160px] overflow-hidden whitespace-nowrap px-2 opacity-100 transition-all duration-300 ease-out sm:max-w-0 sm:px-0 sm:opacity-0 sm:group-hover:max-w-[160px] sm:group-hover:px-2 sm:group-hover:opacity-100 sm:group-focus-visible:max-w-[160px] sm:group-focus-visible:px-2 sm:group-focus-visible:opacity-100">
+          {open ? 'বন্ধ করুন' : 'কিছু জানতে চান?'}
         </span>
       </button>
     </div>
