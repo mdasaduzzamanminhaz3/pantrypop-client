@@ -232,8 +232,18 @@ export default function CartPage() {
             return (
               <div
                 key={p._id}
-                className="flex items-start gap-3 rounded-3xl border border-green-100 bg-white p-3 shadow-xs sm:items-center sm:gap-4 sm:p-4"
+                className="relative flex items-start gap-3 rounded-3xl border border-green-100 bg-white p-3 shadow-xs sm:items-center sm:gap-4 sm:p-4"
               >
+                <button
+                  type="button"
+                  disabled={disabled}
+                  onClick={() => handleRemove(p._id, p.name)}
+                  className="absolute right-2.5 top-2.5 rounded-full bg-red-50 p-1.5 text-red-500 transition hover:bg-red-100 hover:text-red-600 disabled:opacity-40"
+                  aria-label="Remove item"
+                >
+                  <Trash2 className="h-4 w-4" />
+                </button>
+
                 <img
                   src={
                     p.image ||
@@ -243,7 +253,7 @@ export default function CartPage() {
                   className="h-24 w-24 shrink-0 rounded-2xl bg-green-50 object-cover sm:h-20 sm:w-20"
                 />
 
-                <div className="flex min-w-0 flex-1 flex-col gap-3 sm:flex-row sm:items-center sm:gap-4">
+                <div className="flex min-w-0 flex-1 flex-col gap-2 pr-7 sm:flex-row sm:items-center sm:gap-4">
                 <div className="min-w-0 flex-1">
                   <Link
                     href={`/shop/${p._id}`}
@@ -257,20 +267,23 @@ export default function CartPage() {
                   </p>
                 </div>
 
-                <div className="flex items-center justify-between gap-2 sm:contents">
-                <div className="flex items-center gap-2">
+                <div className="flex items-center justify-between gap-3 sm:ml-auto sm:justify-end sm:gap-6">
+                <span className="text-sm font-bold text-green-700 sm:text-base">
+                  ৳{item.lineTotal}
+                </span>
+                <div className="flex items-center gap-1">
                   <button
                     type="button"
                     disabled={disabled || item.quantity <= 1}
                     onClick={() =>
                       handleUpdateQty(p._id, p.name, item.quantity - 1, p.stock)
                     }
-                    className="rounded-full border border-slate-200 p-2 hover:bg-green-50 disabled:opacity-40"
+                    className="rounded-full border border-slate-200 p-1.5 hover:bg-green-50 disabled:opacity-40"
                     aria-label="Decrease quantity"
                   >
-                    <Minus className="h-3.5 w-3.5" />
+                    <Minus className="h-3 w-3" />
                   </button>
-                  <span className="w-8 text-center text-sm font-semibold">
+                  <span className="w-6 text-center text-xs font-medium">
                     {item.quantity}
                   </span>
                   <button
@@ -279,27 +292,13 @@ export default function CartPage() {
                     onClick={() =>
                       handleUpdateQty(p._id, p.name, item.quantity + 1, p.stock)
                     }
-                    className="rounded-full border border-slate-200 p-2 hover:bg-green-50 disabled:opacity-40"
+                    className="rounded-full border border-slate-200 p-1.5 hover:bg-green-50 disabled:opacity-40"
                     aria-label="Increase quantity"
                   >
-                    <Plus className="h-3.5 w-3.5" />
+                    <Plus className="h-3 w-3" />
                   </button>
                 </div>
 
-                <div className="flex items-center justify-between gap-4 sm:justify-end">
-                  <span className="text-base font-bold text-green-700">
-                    ৳{item.lineTotal}
-                  </span>
-                  <button
-                    type="button"
-                    disabled={disabled}
-                    onClick={() => handleRemove(p._id, p.name)}
-                    className="rounded-full p-2 text-slate-400 hover:bg-red-50 hover:text-red-600 disabled:opacity-40"
-                    aria-label="Remove item"
-                  >
-                    <Trash2 className="h-4 w-4" />
-                  </button>
-                </div>
                 </div>
                 </div>
               </div>
