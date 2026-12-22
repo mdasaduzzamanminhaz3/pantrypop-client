@@ -1,36 +1,53 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# PantryPop – Smart Grocery Marketplace & Delivery System
 
-## Getting Started
+PantryPop is an online grocery ordering and delivery platform that connects customers with local grocery stores. Customers can browse products, search and filter by category and price, add items to cart, check out with Cash on Delivery or Stripe card payment, and track their orders. Store managers manage their store products, inventory and incoming orders, while administrators monitor users, stores, products, orders and payment transactions.
 
-First, run the development server:
+## Live URL
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+- Frontend: https://pantrypop-client.vercel.app
+- Backend API: https://pantrypop-server.vercel.app
+
+## Key Features
+
+- Responsive home page with hero slider, featured products slider, special offers, category slider and animated sections (Framer Motion)
+- Shop page with category filter slider, search, price sorting and pagination
+- Product details page with multiple images, store information and stock availability
+- Authentication with Better Auth: email/password, Google social login, forgot/reset password, role selection (customer / store manager)
+- Role-based dashboards for customer, store manager and admin with dynamic statistics and charts
+- Cart, checkout with delivery address form, Cash on Delivery and Stripe payment with success/fail/cancel callback pages
+- Order tracking with status updates (Pending, Processing, Ready for Delivery, Out for Delivery, Delivered, Cancelled)
+- AI Grocery Assistant powered by Google Gemini (backend endpoint)
+- Skeleton loaders, custom 404 and error pages, empty states and toast notifications
+
+## Tech Stack
+
+- Next.js (App Router), React, TypeScript, Tailwind CSS
+- Better Auth (cookie-based session, proxied through the frontend origin)
+- Stripe Elements for card payments
+
+## NPM Packages Used
+
+- `next`, `react`, `react-dom`
+- `framer-motion` – animations
+- `lucide-react`, `react-icons` – icons
+- `@stripe/stripe-js`, `@stripe/react-stripe-js` – payments
+- `recharts` – dashboard charts
+- `sonner` – toast notifications
+- `@base-ui/react`, `class-variance-authority`, `shadcn`, `tw-animate-css` – UI utilities
+
+## Environment Variables
+
+```env
+NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY=
+NEXT_PUBLIC_IMGBB_API_KEY=
+BACKEND_ORIGIN=https://pantrypop-server.vercel.app
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Run Locally
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+npm install
+npm run dev
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Open http://localhost:3000. The backend should run on http://localhost:8000; `/api/*` requests are proxied to it via Next.js rewrites.
