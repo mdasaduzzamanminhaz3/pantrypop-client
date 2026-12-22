@@ -8,6 +8,7 @@ import { ProductCard } from '@/components/products/ProductCard';
 interface ProductSliderProps {
   products: Product[];
   label: string;
+  onAddToCart?: (product: Product) => void | Promise<void>;
 }
 
 /**
@@ -16,7 +17,7 @@ interface ProductSliderProps {
  * the next card peeks in, 2 on small screens, 4 on desktop) and every
  * card stretches to the same height.
  */
-export function ProductSlider({ products, label }: ProductSliderProps) {
+export function ProductSlider({ products, label, onAddToCart }: ProductSliderProps) {
   const trackRef = useRef<HTMLDivElement | null>(null);
   const [canPrev, setCanPrev] = useState(false);
   const [canNext, setCanNext] = useState(false);
@@ -57,7 +58,7 @@ export function ProductSlider({ products, label }: ProductSliderProps) {
             key={product._id}
             className="flex w-[min(72vw,260px)] shrink-0 snap-start sm:w-[calc((100%-1.25rem)/2)] lg:w-[calc((100%-3.75rem)/4)] [&>*]:w-full"
           >
-            <ProductCard product={product} />
+            <ProductCard product={product} onAddToCart={onAddToCart} />
           </div>
         ))}
       </div>
