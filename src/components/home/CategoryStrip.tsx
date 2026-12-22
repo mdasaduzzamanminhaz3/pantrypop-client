@@ -37,12 +37,12 @@ export function CategoryStrip() {
           </Link>
         </div>
 
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+        <div className="-mx-1 flex snap-x snap-mandatory items-stretch gap-3 overflow-x-auto scroll-smooth px-1 pb-3 pt-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {CATEGORIES.map(({ label, icon: Icon }) => (
             <Link
               key={label}
               href={`/shop?category=${encodeURIComponent(label)}`}
-              className="group flex flex-col items-center justify-center gap-2.5 rounded-2xl border border-green-100 bg-white px-4 py-5 text-center shadow-[0_4px_20px_rgba(22,163,74,0.05)] transition hover:-translate-y-0.5 hover:border-green-500 hover:bg-green-50/50"
+              className="group flex min-h-[118px] w-[44%] shrink-0 snap-start flex-col items-center justify-center gap-2.5 rounded-2xl border border-green-100 bg-white px-4 py-5 text-center shadow-[0_4px_20px_rgba(22,163,74,0.05)] transition hover:-translate-y-0.5 hover:border-green-500 hover:bg-green-50/50 sm:w-[31%] lg:w-[calc((100%-3rem)/5)]"
             >
               <span className="flex h-10 w-10 items-center justify-center rounded-full bg-green-50 text-green-600 transition group-hover:bg-green-600 group-hover:text-white">
                 <Icon className="h-5 w-5" />

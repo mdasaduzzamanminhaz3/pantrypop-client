@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { ArrowRight, Sparkles } from 'lucide-react';
 import { Product } from '@/lib/types';
-import { ProductCard } from '@/components/products/ProductCard';
+import { ProductSlider } from '@/components/home/ProductSlider';
 
 interface SpecialOffersSectionProps {
   products: Product[];
@@ -40,11 +40,7 @@ export function SpecialOffersSection({ products }: SpecialOffersSectionProps) {
           </Link>
         </div>
 
-        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {discounted.slice(0, 4).map((product) => (
-            <ProductCard key={product._id} product={product} />
-          ))}
-        </div>
+        <ProductSlider products={discounted} label="Special Offers" />
       </div>
     </section>
   );
