@@ -1,5 +1,5 @@
 const API_BASE =
-  process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:8000/api/v1';
+  '/api/v1';
 
 interface RequestOptions extends RequestInit {
   params?: Record<string, string | number | undefined>;

@@ -28,7 +28,7 @@ interface NavbarProps {
 }
 
 const AUTH_BASE =
-  process.env.NEXT_PUBLIC_AUTH_BASE_URL || 'http://localhost:8000/api/auth';
+  '/api/auth';
 
 
 function getDashboardPath(role?: AuthUser['role']) {

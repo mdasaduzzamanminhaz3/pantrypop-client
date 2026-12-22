@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 
 const AUTH_BASE =
-  process.env.NEXT_PUBLIC_AUTH_BASE_URL || 'http://localhost:8000/api/auth';
+  '/api/auth';
 
 export default function RegisterPage() {
   const router = useRouter();

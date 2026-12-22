@@ -1,8 +1,8 @@
 const API_BASE =
-  process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:8000/api/v1';
+  '/api/v1';
 
 const AUTH_BASE =
-  process.env.NEXT_PUBLIC_AUTH_BASE_URL || 'http://localhost:8000/api/auth';
+  '/api/auth';
 
 interface RequestOptions extends RequestInit {
   base?: 'api' | 'auth';
