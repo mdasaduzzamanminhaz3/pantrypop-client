@@ -20,15 +20,15 @@ export function CartSkeleton() {
               {/* Product Image */}
               <div className="h-24 w-24 shrink-0 animate-pulse rounded-2xl bg-green-50 sm:h-20 sm:w-20" />
 
-              <div className="flex min-w-0 flex-1 flex-col gap-2 pr-7 sm:flex-row sm:items-center sm:gap-4">
+              <div className="flex min-w-0 flex-1 flex-col gap-2 sm:flex-row sm:items-center sm:gap-4">
               {/* Product Title & Store Meta */}
-              <div className="min-w-0 flex-1 space-y-2.5">
+              <div className="min-w-0 flex-1 space-y-2.5 pr-7 sm:pr-0">
                 <div className="h-4 w-2/3 max-w-[220px] animate-pulse rounded-lg bg-slate-200/80" />
                 <div className="h-3 w-1/2 max-w-[160px] animate-pulse rounded-md bg-slate-100" />
               </div>
 
               <div className="flex items-center justify-between gap-3 sm:ml-auto sm:justify-end sm:gap-6">
-              <div className="h-5 w-14 animate-pulse rounded-lg bg-green-100/80" />
+              <div className="h-6 w-16 animate-pulse rounded-lg bg-green-100/80" />
               {/* Quantity Controls */}
               <div className="flex items-center gap-2">
                 <div className="h-6 w-6 animate-pulse rounded-full bg-slate-100" />

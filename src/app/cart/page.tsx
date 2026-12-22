@@ -253,8 +253,8 @@ export default function CartPage() {
                   className="h-24 w-24 shrink-0 rounded-2xl bg-green-50 object-cover sm:h-20 sm:w-20"
                 />
 
-                <div className="flex min-w-0 flex-1 flex-col gap-2 pr-7 sm:flex-row sm:items-center sm:gap-4">
-                <div className="min-w-0 flex-1">
+                <div className="flex min-w-0 flex-1 flex-col gap-2 sm:flex-row sm:items-center sm:gap-4">
+                <div className="min-w-0 flex-1 pr-7 sm:pr-0">
                   <Link
                     href={`/shop/${p._id}`}
                     className="font-semibold text-slate-900 hover:text-green-700"
@@ -268,7 +268,7 @@ export default function CartPage() {
                 </div>
 
                 <div className="flex items-center justify-between gap-3 sm:ml-auto sm:justify-end sm:gap-6">
-                <span className="text-sm font-bold text-green-700 sm:text-base">
+                <span className="text-lg font-bold text-green-700 sm:text-xl">
                   ৳{item.lineTotal}
                 </span>
                 <div className="flex items-center gap-1">
