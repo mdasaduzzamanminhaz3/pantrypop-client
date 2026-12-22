@@ -145,8 +145,8 @@ export default function CartPage() {
 
   if (!user) {
     return (
-      <div className="mx-auto max-w-xl px-4 py-16 text-center">
-        <div className="rounded-3xl border border-green-100 bg-white p-10 shadow-sm">
+      <div className="mx-auto max-w-xl px-4 py-10 text-center">
+        <div className="rounded-3xl border border-green-100 bg-white p-6 shadow-sm sm:p-8">
           <h1 className="text-2xl font-bold text-slate-900">Login required</h1>
           <p className="mt-2 text-sm text-slate-500">
             Please sign in to view and manage your grocery cart.
@@ -167,8 +167,8 @@ export default function CartPage() {
       role === 'admin' ? '/dashboard/admin' : '/dashboard/manager';
 
     return (
-      <div className="mx-auto max-w-xl px-4 py-16 text-center">
-        <div className="rounded-3xl border border-slate-200 bg-white p-10 shadow-sm">
+      <div className="mx-auto max-w-xl px-4 py-10 text-center">
+        <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
           <h1 className="text-2xl font-bold text-slate-900">
             Customer account required
           </h1>
@@ -189,8 +189,8 @@ export default function CartPage() {
 
   if (cart.items.length === 0) {
     return (
-      <div className="mx-auto max-w-xl px-4 py-16 text-center">
-        <div className="rounded-3xl border border-dashed border-green-200 bg-green-50/40 p-10">
+      <div className="mx-auto max-w-xl px-4 py-10 text-center">
+        <div className="rounded-3xl border border-dashed border-green-200 bg-green-50/40 p-6 sm:p-8">
           <ShoppingBag className="mx-auto h-10 w-10 text-green-600" />
           <h1 className="mt-3 text-xl font-bold text-slate-900">
             Your cart is empty
@@ -210,7 +210,7 @@ export default function CartPage() {
   }
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:px-8">
+    <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
       <div className="mb-6 flex items-center justify-between">
         <h1 className="text-2xl font-bold text-slate-900">My Cart</h1>
         <Link

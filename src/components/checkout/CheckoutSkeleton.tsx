@@ -1,6 +1,6 @@
 export function CheckoutSkeleton() {
   return (
-    <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6">
+    <div className="mx-auto max-w-3xl px-4 py-6 sm:px-6 sm:py-8">
       {/* Page Title */}
       <div className="mb-6 h-8 w-36 animate-pulse rounded-xl bg-green-100/70" />
 

@@ -3,9 +3,9 @@ import { ArrowRight, Store, BarChart3, PackageCheck } from 'lucide-react';
 
 export function FarmToTableSection() {
   return (
-    <section className="px-4 py-10 sm:px-6 lg:px-8">
-      <div className="mx-auto max-w-6xl rounded-3xl bg-green-50/75 px-6 py-10 shadow-[0_8px_30px_rgba(22,163,74,0.06)] sm:px-10 sm:py-12 lg:px-14">
-        <div className="grid items-center gap-8 lg:grid-cols-12 lg:gap-10">
+    <section className="px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
+      <div className="mx-auto max-w-6xl rounded-3xl bg-green-50/75 px-5 py-7 shadow-[0_8px_30px_rgba(22,163,74,0.06)] sm:px-8 sm:py-9 lg:px-12">
+        <div className="grid items-center gap-6 lg:grid-cols-12 lg:gap-8">
           {/* Left Content */}
           <div className="space-y-4 lg:col-span-7">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-3.5 py-1 text-xs font-semibold text-green-700 shadow-xs">

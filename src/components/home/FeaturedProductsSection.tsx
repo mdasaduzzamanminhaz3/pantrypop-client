@@ -11,10 +11,10 @@ export function FeaturedProductsSection({
   products,
 }: FeaturedProductsSectionProps) {
   return (
-    <section className="px-4 py-12 sm:px-6 lg:px-8">
+    <section className="px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
       <div className="mx-auto max-w-6xl">
         {/* Section Header */}
-        <div className="mb-7 flex flex-wrap items-end justify-between gap-4">
+        <div className="mb-4 flex flex-wrap items-end justify-between gap-4">
           <div className="space-y-1.5">
             <h2 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
               Featured Products
@@ -32,7 +32,7 @@ export function FeaturedProductsSection({
 
         {/* Products Grid / Empty State */}
         {products.length === 0 ? (
-          <div className="flex flex-col items-center justify-center rounded-3xl border border-dashed border-green-200 bg-green-50/40 px-6 py-14 text-center">
+          <div className="flex flex-col items-center justify-center rounded-3xl border border-dashed border-green-200 bg-green-50/40 px-6 py-10 text-center">
             <span className="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-green-100 text-green-600">
               <ShoppingBag className="h-6 w-6" />
             </span>

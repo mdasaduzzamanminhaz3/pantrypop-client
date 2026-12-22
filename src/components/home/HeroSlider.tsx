@@ -60,8 +60,8 @@ export function HeroSlider() {
   const current = SLIDES[index];
 
   return (
-    <section className="px-4 pt-5 sm:px-6 lg:px-8">
-      <div className="relative mx-auto max-w-6xl min-h-[420px] sm:min-h-[470px] w-full overflow-hidden rounded-3xl bg-neutral-900 text-white shadow-[0_12px_40px_rgba(22,163,74,0.10)]">
+    <section className="px-4 pt-4 sm:px-6 lg:px-8">
+      <div className="relative mx-auto max-w-6xl min-h-[340px] sm:min-h-[420px] w-full overflow-hidden rounded-3xl bg-neutral-900 text-white shadow-[0_12px_40px_rgba(22,163,74,0.10)]">
 
         {/* Background Image */}
         <AnimatePresence mode="wait">
@@ -83,7 +83,7 @@ export function HeroSlider() {
         </AnimatePresence>
 
         {/* Content */}
-        <div className="relative z-10 flex min-h-[420px] sm:min-h-[470px] flex-col justify-between p-7 sm:p-12 lg:p-14">
+        <div className="relative z-10 flex min-h-[340px] sm:min-h-[420px] flex-col justify-between p-6 sm:p-10 lg:p-12">
           <div className="my-auto max-w-xl">
             <AnimatePresence mode="wait">
               <motion.div

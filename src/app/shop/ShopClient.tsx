@@ -314,7 +314,7 @@ export function ShopClient({ initialProducts }: ShopClientProps) {
             ))}
           </div>
         ) : products.length === 0 ? (
-          <div className="flex flex-col items-center justify-center rounded-3xl bg-green-50/40 px-6 py-16 text-center shadow-[0_6px_24px_rgba(22,163,74,0.04)]">
+          <div className="flex flex-col items-center justify-center rounded-3xl bg-green-50/40 px-6 py-10 text-center shadow-[0_6px_24px_rgba(22,163,74,0.04)]">
             <span className="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-white text-green-600 shadow-xs">
               <ShoppingBag className="h-6 w-6" />
             </span>

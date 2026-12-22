@@ -23,9 +23,9 @@ const CATEGORIES: CategoryItem[] = [
 
 export function CategoryStrip() {
   return (
-    <section className="px-4 py-10 sm:px-6 lg:px-8">
+    <section className="px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
       <div className="mx-auto max-w-6xl">
-        <div className="mb-5 flex flex-wrap items-center justify-between gap-4">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-4">
           <h2 className="text-xl font-bold tracking-tight text-slate-900">
             Shop by Category
           </h2>

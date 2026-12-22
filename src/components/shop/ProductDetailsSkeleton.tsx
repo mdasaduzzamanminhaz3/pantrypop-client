@@ -1,7 +1,7 @@
 export function ProductDetailsSkeleton() {
   return (
     <main className="min-h-screen bg-white">
-      <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
         {/* Breadcrumb / Back link */}
         <div className="mb-6 flex items-center gap-2">
           <div className="h-4 w-16 animate-pulse rounded-md bg-slate-100" />

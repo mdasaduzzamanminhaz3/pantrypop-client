@@ -132,8 +132,8 @@ export default function CheckoutPage() {
 
   if (!user) {
     return (
-      <div className="mx-auto max-w-xl px-4 py-16 text-center">
-        <div className="rounded-3xl border border-green-100 bg-white p-10 shadow-sm">
+      <div className="mx-auto max-w-xl px-4 py-10 text-center">
+        <div className="rounded-3xl border border-green-100 bg-white p-6 shadow-sm sm:p-8">
           <h1 className="text-2xl font-bold text-slate-900">
             Please login to checkout
           </h1>
@@ -153,8 +153,8 @@ export default function CheckoutPage() {
       role === 'admin' ? '/dashboard/admin' : '/dashboard/manager';
 
     return (
-      <div className="mx-auto max-w-xl px-4 py-16 text-center">
-        <div className="rounded-3xl border border-slate-200 bg-white p-10 shadow-sm">
+      <div className="mx-auto max-w-xl px-4 py-10 text-center">
+        <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
           <h1 className="text-2xl font-bold text-slate-900">
             Customer account required
           </h1>
@@ -367,7 +367,7 @@ export default function CheckoutPage() {
 
   if (clientSecret && pendingOrderId && stripePromise) {
     return (
-      <div className="mx-auto max-w-2xl px-4 py-10 sm:px-6">
+      <div className="mx-auto max-w-2xl px-4 py-6 sm:px-6 sm:py-8">
         <div className="rounded-3xl border border-green-100 bg-white p-6 shadow-xs sm:p-8">
           <h1 className="mb-1 text-2xl font-bold text-slate-900">
             Complete Card Payment
@@ -495,7 +495,7 @@ export default function CheckoutPage() {
   }
 
   return (
-    <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6">
+    <div className="mx-auto max-w-3xl px-4 py-6 sm:px-6 sm:py-8">
       <h1 className="mb-6 text-2xl font-bold text-slate-900">Checkout</h1>
 
       <form

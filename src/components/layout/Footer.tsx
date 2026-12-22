@@ -1,125 +1,158 @@
 import Link from 'next/link';
-import { Leaf, Mail, Phone, MapPin } from 'lucide-react';
+import {
+  Leaf,
+  Mail,
+  Phone,
+  MapPin,
+  Truck,
+  ShieldCheck,
+  Sparkles,
+} from 'lucide-react';
+
+const EXPLORE_LINKS = [
+  { href: '/shop', label: 'All Products' },
+  { href: '/shop?category=Fruits', label: 'Fresh Fruits' },
+  { href: '/shop?category=Vegetables', label: 'Organic Vegetables' },
+  { href: '/orders', label: 'Track Orders' },
+  { href: '/cart', label: 'My Cart' },
+];
+
+const PORTAL_LINKS = [
+  { href: '/dashboard/customer', label: 'Customer Dashboard' },
+  { href: '/dashboard/manager', label: 'Store Manager Portal' },
+  { href: '/dashboard/admin', label: 'Admin Console' },
+  { href: '/login', label: 'Sign In' },
+  { href: '/register', label: 'Create Account' },
+];
+
+const PERKS = [
+  { icon: Truck, label: 'Fast local delivery' },
+  { icon: ShieldCheck, label: 'Secure checkout' },
+  { icon: Leaf, label: 'Fresh, quality checked' },
+];
 
 export function Footer() {
   return (
-    <footer className="px-4 pb-8 pt-6 sm:px-6 lg:px-8">
-      <div className="mx-auto max-w-6xl overflow-hidden rounded-3xl border border-green-100 bg-white shadow-[0_8px_30px_rgba(22,163,74,0.06)]">
-        <div className="grid gap-10 px-6 py-12 sm:px-10 lg:grid-cols-4">
+    <footer className="px-4 pb-6 pt-4 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-6xl overflow-hidden rounded-3xl bg-gradient-to-br from-green-700 via-green-800 to-green-950 text-white shadow-[0_16px_40px_rgba(22,101,52,0.25)]">
+        <div className="grid grid-cols-2 gap-x-6 gap-y-8 px-5 py-8 sm:px-8 sm:py-10 lg:grid-cols-12 lg:gap-8">
           {/* Brand */}
-          <div className="space-y-3.5">
-                      {/* Logo & Brand */}
-          <Link href="/" className="flex shrink-0 items-center gap-2.5">
-          <img
-              src={'/logo1.png'}
-              alt="Pantrypop logo"
-              className="h-12 w-12 object-cover "
-            />
-            <span className="text-lg font-bold tracking-tight text-slate-900">
-              PANTRY<span className="text-green-600">POP</span>
-            </span>
-          </Link>
-            <p className="text-sm leading-relaxed text-slate-600">
-              Fresh groceries, local orchards, and multi-store delivery crafted for everyday households.
+          <div className="col-span-2 space-y-3 lg:col-span-4">
+            <Link href="/" className="flex shrink-0 items-center gap-2.5">
+              <img
+                src="/logo1.png"
+                alt="Pantrypop logo"
+                className="h-11 w-11 rounded-full bg-white object-cover p-0.5"
+              />
+              <span className="text-lg font-bold tracking-tight">
+                PANTRY<span className="text-green-300">POP</span>
+              </span>
+            </Link>
+            <p className="max-w-xs text-sm leading-relaxed text-green-100/90">
+              Fresh groceries, local orchards, and multi-store delivery
+              crafted for everyday households.
             </p>
+            <div className="flex flex-wrap gap-2 pt-1">
+              {PERKS.map(({ icon: Icon, label }) => (
+                <span
+                  key={label}
+                  className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1.5 text-xs font-medium text-green-50 ring-1 ring-white/15"
+                >
+                  <Icon className="h-3.5 w-3.5 text-green-300" />
+                  {label}
+                </span>
+              ))}
+            </div>
           </div>
 
           {/* Explore */}
-          <div>
-            <h3 className="text-xs font-semibold uppercase tracking-wider text-green-700">
+          <nav aria-label="Explore" className="lg:col-span-2">
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-green-300">
               Explore
             </h3>
-            <ul className="mt-4 space-y-2.5 text-sm text-slate-600">
-              <li>
-                <Link href="/shop" className="transition hover:text-green-600">
-                  All Products
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/shop?category=Fruits"
-                  className="transition hover:text-green-600"
-                >
-                  Fresh Fruits
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/shop?category=Vegetables"
-                  className="transition hover:text-green-600"
-                >
-                  Organic Vegetables
-                </Link>
-              </li>
-              <li>
-                <Link href="/orders" className="transition hover:text-green-600">
-                  Track Orders
-                </Link>
-              </li>
+            <ul className="mt-3.5 space-y-2.5 text-sm text-green-50/90">
+              {EXPLORE_LINKS.map((link) => (
+                <li key={link.href + link.label}>
+                  <Link
+                    href={link.href}
+                    className="transition hover:text-white hover:underline hover:underline-offset-4"
+                  >
+                    {link.label}
+                  </Link>
+                </li>
+              ))}
             </ul>
-          </div>
+          </nav>
 
           {/* Portals */}
-          <div>
-            <h3 className="text-xs font-semibold uppercase tracking-wider text-green-700">
+          <nav aria-label="Portals" className="lg:col-span-3">
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-green-300">
               Portals
             </h3>
-            <ul className="mt-4 space-y-2.5 text-sm text-slate-600">
-              <li>
-                <Link
-                  href="/dashboard/customer"
-                  className="transition hover:text-green-600"
-                >
-                  Customer Dashboard
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/dashboard/manager"
-                  className="transition hover:text-green-600"
-                >
-                  Store Manager Portal
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/dashboard/admin"
-                  className="transition hover:text-green-600"
-                >
-                  Admin Console
-                </Link>
-              </li>
+            <ul className="mt-3.5 space-y-2.5 text-sm text-green-50/90">
+              {PORTAL_LINKS.map((link) => (
+                <li key={link.href + link.label}>
+                  <Link
+                    href={link.href}
+                    className="transition hover:text-white hover:underline hover:underline-offset-4"
+                  >
+                    {link.label}
+                  </Link>
+                </li>
+              ))}
             </ul>
-          </div>
+          </nav>
 
           {/* Contact */}
-          <div className="space-y-3 text-sm text-slate-600">
-            <h3 className="text-xs font-semibold uppercase tracking-wider text-green-700">
+          <div className="col-span-2 lg:col-span-3">
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-green-300">
               Contact
             </h3>
-            <p className="flex items-center gap-2.5">
-              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-green-50 text-green-600">
-                <MapPin className="h-3.5 w-3.5" />
-              </span>
-              Dhaka, Bangladesh
-            </p>
-            <p className="flex items-center gap-2.5">
-              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-green-50 text-green-600">
-                <Phone className="h-3.5 w-3.5" />
-              </span>
-              +880 1700-000000
-            </p>
-            <p className="flex items-center gap-2.5">
-              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-green-50 text-green-600">
-                <Mail className="h-3.5 w-3.5" />
-              </span>
-              support@pantrypop.local
-            </p>
+            <div className="mt-3.5 space-y-2.5 text-sm text-green-50/90">
+              <p className="flex items-center gap-2.5">
+                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-white/10 text-green-300 ring-1 ring-white/15">
+                  <MapPin className="h-3.5 w-3.5" />
+                </span>
+                Dhaka, Bangladesh
+              </p>
+              <p>
+                <a
+                  href="tel:+8801700000000"
+                  className="flex items-center gap-2.5 transition hover:text-white"
+                >
+                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-white/10 text-green-300 ring-1 ring-white/15">
+                    <Phone className="h-3.5 w-3.5" />
+                  </span>
+                  +880 1700-000000
+                </a>
+              </p>
+              <p>
+                <a
+                  href="mailto:support@pantrypop.local"
+                  className="flex items-center gap-2.5 break-all transition hover:text-white"
+                >
+                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-white/10 text-green-300 ring-1 ring-white/15">
+                    <Mail className="h-3.5 w-3.5" />
+                  </span>
+                  support@pantrypop.local
+                </a>
+              </p>
+              <p className="flex items-center gap-2 pt-1 text-xs text-green-200/80">
+                <Sparkles className="h-3.5 w-3.5 shrink-0 text-green-300" />
+                Need help picking groceries? Try the AI Assistant.
+              </p>
+            </div>
           </div>
         </div>
 
-        <div className="border-t border-green-100 bg-green-50/50 px-6 py-4 text-center text-xs text-slate-500">
-          © {new Date().getFullYear()} Pantrypop. All rights reserved.
+        <div className="flex flex-col items-center justify-between gap-2 border-t border-white/10 bg-black/15 px-5 py-4 text-center text-xs text-green-100/80 sm:flex-row sm:px-8 sm:text-left">
+          <p>
+            © {new Date().getFullYear()} Pantrypop. All rights reserved.
+          </p>
+          <p className="inline-flex items-center gap-1.5">
+            <Leaf className="h-3.5 w-3.5 text-green-300" />
+            Fresh from local stores to your door
+          </p>
         </div>
       </div>
     </footer>
