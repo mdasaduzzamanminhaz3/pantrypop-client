@@ -207,19 +207,22 @@ const [imgError, setImgError] = useState(false);
             )}
           </div>
 
-          {/* Mobile Menu Button */}
-          <button
-            type="button"
-            onClick={() => setMobileOpen((prev) => !prev)}
-            className="rounded-full p-2 text-slate-700 transition hover:bg-green-50 hover:text-green-700 md:hidden"
-            aria-label="Toggle Menu"
-          >
-            {mobileOpen ? (
-              <X className="h-5 w-5" />
-            ) : (
-              <Menu className="h-5 w-5" />
-            )}
-          </button>
+          {/* Mobile Cart + Menu Button */}
+          <div className="flex items-center gap-1.5 md:hidden">
+            {isCustomer && <CartBadgeLink count={cartCount} />}
+            <button
+              type="button"
+              onClick={() => setMobileOpen((prev) => !prev)}
+              className="rounded-full p-2 text-slate-700 transition hover:bg-green-50 hover:text-green-700"
+              aria-label="Toggle Menu"
+            >
+              {mobileOpen ? (
+                <X className="h-5 w-5" />
+              ) : (
+                <Menu className="h-5 w-5" />
+              )}
+            </button>
+          </div>
         </div>
       </header>
 
@@ -269,7 +272,6 @@ const [imgError, setImgError] = useState(false);
           </div>
 
           <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-slate-100 pt-3">
-            {isCustomer && <CartBadgeLink count={cartCount} />}
             {user ? (
               <>
                 <Link
