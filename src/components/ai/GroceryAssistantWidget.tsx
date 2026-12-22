@@ -515,9 +515,11 @@ export function GroceryAssistantWidget() {
               }
             : undefined
         }
-        className={`fixed z-50 flex touch-none select-none items-center gap-2.5 rounded-full border border-green-100 bg-white py-1.5 pl-1.5 pr-4 text-sm font-semibold text-slate-800 shadow-[0_10px_30px_rgba(22,163,74,0.25)] ring-1 ring-black/5 transition hover:shadow-[0_14px_36px_rgba(22,163,74,0.32)] active:scale-[0.98] ${
-          fabPos ? '' : 'bottom-5 right-5'
-        } ${dragging ? 'cursor-grabbing' : 'cursor-grab'}`}
+        className={`group fixed z-50 flex touch-none select-none items-center rounded-full border border-green-100 bg-white p-1.5 text-sm font-semibold text-slate-800 shadow-[0_10px_30px_rgba(22,163,74,0.25)] ring-1 ring-black/5 transition-shadow hover:shadow-[0_14px_36px_rgba(22,163,74,0.32)] active:scale-[0.98] ${
+          fabSide === 'right' ? 'flex-row-reverse' : ''
+        } ${fabPos ? '' : 'bottom-5 right-5'} ${
+          dragging ? 'cursor-grabbing' : 'cursor-grab'
+        }`}
         aria-label="AI Assistant (drag to move)"
       >
         <span className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-green-500 to-emerald-700 text-white shadow-inner">
@@ -549,7 +551,11 @@ export function GroceryAssistantWidget() {
             <span className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full border-2 border-white bg-green-400" />
           )}
         </span>
-        <span>{open ? 'Close AI' : 'AI Assistant'}</span>
+        <span className="max-w-0 overflow-hidden whitespace-nowrap opacity-0 transition-all duration-300 ease-out group-hover:max-w-[260px] group-hover:px-2.5 group-hover:opacity-100 group-focus-visible:max-w-[260px] group-focus-visible:px-2.5 group-focus-visible:opacity-100">
+          {open
+            ? 'বন্ধ করুন'
+            : 'বাজারের যেকোনো জিজ্ঞাসা করুন, আমি সাহায্য করছি'}
+        </span>
       </button>
     </div>
   );
