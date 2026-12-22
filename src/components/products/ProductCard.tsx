@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useRouter, usePathname } from 'next/navigation';
-import { ShoppingCart, Package, Store, Loader2 } from 'lucide-react';
+import { ShoppingCart, Package, Store, Loader2, Eye } from 'lucide-react';
 import { toast } from 'sonner';
 import { Product } from '@/lib/types';
 import { useApp } from '@/context/AppContext';
@@ -132,24 +132,33 @@ export function ProductCard({
           </p>
         </div>
 
-        {/* Price & Add to Cart */}
-        <div className="mt-3 flex items-center justify-between gap-2 pt-2 sm:mt-5 sm:gap-3 sm:pt-3">
-          <div className="flex items-baseline gap-2">
-            <span className="text-base font-bold tracking-tight text-green-700 sm:text-xl">
-              ৳{effectivePrice}
+        {/* Price */}
+        <div className="mt-3 flex items-baseline gap-2 pt-2 sm:mt-5 sm:pt-3">
+          <span className="text-base font-bold tracking-tight text-green-700 sm:text-xl">
+            ৳{effectivePrice}
+          </span>
+          {hasDiscount && (
+            <span className="text-xs font-medium text-slate-400 line-through">
+              ৳{price}
             </span>
-            {hasDiscount && (
-              <span className="text-xs font-medium text-slate-400 line-through">
-                ৳{price}
-              </span>
-            )}
-          </div>
+          )}
+        </div>
+
+        {/* View Details & Add to Cart */}
+        <div className="mt-2.5 flex items-center gap-2">
+          <Link
+            href={`/shop/${product._id}`}
+            className="inline-flex flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-green-600 px-2 py-2 text-[11px] font-semibold text-green-700 transition hover:bg-green-50 sm:px-3 sm:text-xs"
+          >
+            <Eye className="h-3.5 w-3.5 shrink-0" />
+            View Details
+          </Link>
 
           <button
             type="button"
             disabled={buttonDisabled}
             onClick={handleClick}
-            className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-green-600 px-3 py-2 text-xs font-semibold text-white transition hover:bg-green-700 disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-500 sm:px-4"
+            className="inline-flex flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-green-600 px-2 py-2 text-[11px] font-semibold text-white transition hover:bg-green-700 disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-500 sm:px-3 sm:text-xs"
           >
             {isAdding ? (
               <Loader2 className="h-3.5 w-3.5 animate-spin" />
