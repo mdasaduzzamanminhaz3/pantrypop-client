@@ -227,7 +227,7 @@ export function ShopClient({ initialProducts }: ShopClientProps) {
   };
 
   return (
-    <div className="px-4 py-8 sm:px-6 lg:px-8">
+    <div className="px-4 py-5 sm:px-6 sm:py-8 lg:px-8">
       {toast && (
         <div
           className={`fixed bottom-5 right-5 z-50 rounded-2xl px-4 py-3 text-sm font-medium text-white shadow-lg ${
@@ -238,9 +238,9 @@ export function ShopClient({ initialProducts }: ShopClientProps) {
         </div>
       )}
 
-      <div className="mx-auto max-w-6xl space-y-8">
-        <div className="rounded-3xl bg-green-50/75 px-6 py-8 shadow-[0_8px_30px_rgba(22,163,74,0.06)] sm:px-10">
-          <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-center">
+      <div className="mx-auto max-w-6xl space-y-5">
+        <div className="overflow-hidden rounded-3xl bg-green-50/75 px-4 py-5 shadow-[0_8px_30px_rgba(22,163,74,0.06)] sm:px-8 sm:py-7">
+          <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
             <div className="space-y-1.5">
               <span className="inline-block rounded-full bg-white px-3.5 py-1 text-xs font-semibold text-green-700 shadow-2xs">
                 Fresh Catalog
@@ -255,24 +255,24 @@ export function ShopClient({ initialProducts }: ShopClientProps) {
               </p>
             </div>
 
-            <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-              <div className="relative">
+            <div className="flex items-center gap-2">
+              <div className="relative min-w-0 flex-1">
                 <Search className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
                 <input
                   type="text"
                   value={searchQuery}
                   onChange={(e) => handleSearchChange(e.target.value)}
                   placeholder="Search products or stores..."
-                  className="w-full rounded-full bg-white py-2.5 pl-10 pr-4 text-sm text-slate-800 shadow-[0_4px_16px_rgba(22,163,74,0.05)] outline-none placeholder:text-slate-400 focus:ring-2 focus:ring-green-500/40 sm:w-64"
+                  className="w-full rounded-full bg-white py-2.5 pl-10 pr-4 text-sm text-slate-800 shadow-[0_4px_16px_rgba(22,163,74,0.05)] outline-none placeholder:text-slate-400 focus:ring-2 focus:ring-green-500/40 sm:w-72"
                 />
               </div>
 
-              <div className="relative flex items-center">
+              <div className="relative flex shrink-0 items-center">
                 <SlidersHorizontal className="pointer-events-none absolute left-3.5 h-4 w-4 text-green-600" />
                 <select
                   value={sortBy}
                   onChange={(e) => handleSortChange(e.target.value)}
-                  className="appearance-none rounded-full bg-white py-2.5 pl-10 pr-8 text-sm font-medium text-slate-700 shadow-[0_4px_16px_rgba(22,163,74,0.05)] outline-none focus:ring-2 focus:ring-green-500/40"
+                  className="w-[8.5rem] appearance-none truncate rounded-full bg-white py-2.5 pl-10 pr-7 text-sm font-medium text-slate-700 shadow-[0_4px_16px_rgba(22,163,74,0.05)] outline-none focus:ring-2 focus:ring-green-500/40 sm:w-auto"
                 >
                   <option value="newest">Sort: Default</option>
                   <option value="price-asc">Price: Low to High</option>
@@ -282,7 +282,7 @@ export function ShopClient({ initialProducts }: ShopClientProps) {
             </div>
           </div>
 
-          <div className="mt-6 flex flex-wrap gap-2">
+          <div className="-mx-4 mt-4 flex snap-x gap-2 overflow-x-auto scroll-smooth px-4 pb-1 [scrollbar-width:none] sm:-mx-8 sm:px-8 [&::-webkit-scrollbar]:hidden">
             {categories.map((category) => {
               const isActive =
                 selectedCategory.toLowerCase() === category.toLowerCase();
@@ -291,7 +291,7 @@ export function ShopClient({ initialProducts }: ShopClientProps) {
                   key={category}
                   type="button"
                   onClick={() => handleCategoryChange(category)}
-                  className={`rounded-full px-4 py-2 text-xs font-semibold transition sm:text-sm ${
+                  className={`shrink-0 snap-start whitespace-nowrap rounded-full px-4 py-2 text-xs font-semibold transition sm:text-sm ${
                     isActive
                       ? 'bg-green-600 text-white shadow-sm'
                       : 'bg-white text-slate-700 shadow-2xs hover:bg-green-100/70 hover:text-green-700'
@@ -305,11 +305,11 @@ export function ShopClient({ initialProducts }: ShopClientProps) {
         </div>
 
         {loadingProducts ? (
-          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {Array.from({ length: 4 }).map((_, i) => (
+          <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
+            {Array.from({ length: 8 }).map((_, i) => (
               <div
                 key={i}
-                className="h-72 animate-pulse rounded-3xl bg-green-50/70 ring-1 ring-green-100"
+                className="h-64 animate-pulse sm:h-72 rounded-3xl bg-green-50/70 ring-1 ring-green-100"
               />
             ))}
           </div>
@@ -333,7 +333,7 @@ export function ShopClient({ initialProducts }: ShopClientProps) {
             </button>
           </div>
         ) : (
-          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
             {products.map((product) => (
               <div
                 key={product._id}
@@ -346,7 +346,7 @@ export function ShopClient({ initialProducts }: ShopClientProps) {
         )}
 
         {totalPages > 1 && (
-          <div className="flex items-center justify-center gap-2 pt-4">
+          <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
             <button
               type="button"
               disabled={currentPage === 1}

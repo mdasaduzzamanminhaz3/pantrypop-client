@@ -88,14 +88,14 @@ export function ProductCard({
 
         {/* Top-left Discount Badge */}
         {hasDiscount && (
-          <span className="absolute left-3.5 top-3.5 rounded-full bg-green-600 px-3 py-1 text-xs font-semibold text-white shadow-sm">
+          <span className="absolute left-2.5 top-2.5 rounded-full bg-green-600 px-2.5 py-1 text-[11px] font-semibold text-white shadow-sm sm:left-3.5 sm:top-3.5 sm:px-3 sm:text-xs">
             {discountPercent}% OFF
           </span>
         )}
 
         {/* Top-right Availability Badge */}
         <span
-          className={`absolute right-3.5 top-3.5 rounded-full px-3 py-1 text-xs font-semibold backdrop-blur-sm ${
+          className={`absolute right-2.5 top-2.5 rounded-full px-2.5 py-1 text-[11px] font-semibold backdrop-blur-sm sm:right-3.5 sm:top-3.5 sm:px-3 sm:text-xs ${
             inStock
               ? 'bg-white/90 text-green-700'
               : 'bg-slate-900/80 text-white'
@@ -106,7 +106,7 @@ export function ProductCard({
       </Link>
 
       {/* Content Area */}
-      <div className="flex flex-1 flex-col justify-between p-5">
+      <div className="flex flex-1 flex-col justify-between p-3 sm:p-5">
         <div className="space-y-2">
           {/* Category & Unit */}
           <div className="flex items-center justify-between gap-2 text-xs">
@@ -133,9 +133,9 @@ export function ProductCard({
         </div>
 
         {/* Price & Add to Cart */}
-        <div className="mt-5 flex items-center justify-between gap-3 pt-3">
+        <div className="mt-3 flex items-center justify-between gap-2 pt-2 sm:mt-5 sm:gap-3 sm:pt-3">
           <div className="flex items-baseline gap-2">
-            <span className="text-xl font-bold tracking-tight text-green-700">
+            <span className="text-base font-bold tracking-tight text-green-700 sm:text-xl">
               ৳{effectivePrice}
             </span>
             {hasDiscount && (
@@ -149,14 +149,23 @@ export function ProductCard({
             type="button"
             disabled={buttonDisabled}
             onClick={handleClick}
-            className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-green-600 px-4 py-2 text-xs font-semibold text-white transition hover:bg-green-700 disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-500"
+            className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-green-600 px-3 py-2 text-xs font-semibold text-white transition hover:bg-green-700 disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-500 sm:px-4"
           >
             {isAdding ? (
               <Loader2 className="h-3.5 w-3.5 animate-spin" />
             ) : (
               <ShoppingCart className="h-3.5 w-3.5" />
             )}
-            {!inStock ? 'Unavailable' : isAdding ? 'Adding...' : 'Add to Cart'}
+            {!inStock ? (
+              'Unavailable'
+            ) : isAdding ? (
+              'Adding...'
+            ) : (
+              <>
+                <span className="sm:hidden">Add</span>
+                <span className="hidden sm:inline">Add to Cart</span>
+              </>
+            )}
           </button>
         </div>
       </div>
