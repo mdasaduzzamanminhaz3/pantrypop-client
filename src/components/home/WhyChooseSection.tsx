@@ -1,4 +1,4 @@
-import { ShieldCheck, Truck, Sparkles, Clock, type LucideIcon } from 'lucide-react';
+import { ShieldCheck, Truck, BadgePercent, Lock, type LucideIcon } from 'lucide-react';
 
 interface WhyChooseItem {
   icon: LucideIcon;
@@ -9,23 +9,23 @@ interface WhyChooseItem {
 const ITEMS: WhyChooseItem[] = [
   {
     icon: ShieldCheck,
-    title: 'Quality Verified',
-    desc: 'Every batch is checked for freshness and accurate weights.',
+    title: 'Fresh and Quality Products',
+    desc: 'Every batch is checked for freshness and accurate weights before dispatch.',
+  },
+  {
+    icon: BadgePercent,
+    title: 'Affordable Prices',
+    desc: 'Transparent everyday pricing with regular discounts and special offers.',
   },
   {
     icon: Truck,
-    title: 'Fast Local Dispatch',
-    desc: 'Free delivery threshold at ৳1,000 with live status updates.',
+    title: 'Fast Home Delivery',
+    desc: 'Quick doorstep delivery with free delivery on orders over ৳1,000.',
   },
   {
-    icon: Sparkles,
-    title: 'Smart Meal Planning',
-    desc: 'AI Grocery Assistant integration ready for weekly lists.',
-  },
-  {
-    icon: Clock,
-    title: 'Role-Based Support',
-    desc: 'Dedicated customer, store manager, and admin workflows.',
+    icon: Lock,
+    title: 'Secure Payment System',
+    desc: 'Pay safely with Stripe card payment or choose Cash on Delivery.',
   },
 ];
 
