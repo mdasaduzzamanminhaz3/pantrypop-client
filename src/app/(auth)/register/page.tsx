@@ -3,6 +3,8 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { FcGoogle } from 'react-icons/fc';
+import { toast } from 'sonner';
 
 const AUTH_BASE =
   '/api/auth';
@@ -57,15 +59,37 @@ const res = await fetch(`${AUTH_BASE}/sign-up/email`, {
 
 const data = await res.json().catch(() => null);
 if (!res.ok) {
-  setError(data?.message || data?.error || `Registration failed (${res.status})`);
+  toast.error(data?.message || data?.error || `Registration failed (${res.status})`);
   return;
 }
 
 router.push('/login');
     } catch {
-      setError('Something went wrong. Please try again.');
+      toast.error('Something went wrong. Please try again.');
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleGoogleRegister = async () => {
+    try {
+      const res = await fetch(`${AUTH_BASE}/sign-in/social`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({
+          provider: 'google',
+          callbackURL: window.location.origin,
+        }),
+      });
+      const data = await res.json().catch(() => null);
+      if (data?.url) {
+        window.location.href = data.url;
+      } else {
+        toast.error(data?.message || `Google sign up failed (${res.status})`);
+      }
+    } catch {
+      toast.error('Could not start Google sign up.');
     }
   };
 
@@ -152,6 +176,15 @@ router.push('/login');
             {loading ? 'Creating account...' : 'Register'}
           </button>
         </form>
+
+        <button
+          type="button"
+          onClick={handleGoogleRegister}
+          className="mt-3 flex w-full items-center justify-center gap-2.5 rounded-full border border-slate-200 bg-white py-2.5 text-sm font-semibold text-slate-700 shadow-xs transition hover:bg-slate-50 hover:shadow-sm"
+        >
+          <FcGoogle className="h-5 w-5" aria-hidden="true" />
+          Continue with Google
+        </button>
 
         <p className="mt-5 text-center text-sm text-slate-600">
           Already have an account?{' '}

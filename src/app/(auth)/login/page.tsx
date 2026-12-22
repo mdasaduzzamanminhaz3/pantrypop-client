@@ -4,6 +4,8 @@ import { Suspense, useState } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useApp } from '@/context/AppContext';
+import { FcGoogle } from 'react-icons/fc';
+import { toast } from 'sonner';
 
 const AUTH_BASE =
   '/api/auth';
@@ -16,12 +18,10 @@ function LoginContent() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
-  const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
-    setError('');
     setLoading(true);
     try {
       const res = await fetch(`${AUTH_BASE}/sign-in/email`, {
@@ -33,7 +33,7 @@ function LoginContent() {
 
       const data = await res.json().catch(() => null);
       if (!res.ok) {
-        setError(data?.message || data?.error || `Login failed (${res.status})`);
+        toast.error(data?.message || data?.error || `Login failed (${res.status})`);
         return;
       }
 
@@ -42,9 +42,7 @@ function LoginContent() {
       router.push(redirect);
       router.refresh();
     } catch {
-      setError(
-        'Cannot reach backend server. Check if backend is running on port 8000.'
-      );
+      toast.error('Cannot reach the server. Please try again.');
     } finally {
       setLoading(false);
     }
@@ -52,7 +50,6 @@ function LoginContent() {
 
   const handleGoogleLogin = async () => {
     try {
-      setError('');
       const res = await fetch(`${AUTH_BASE}/sign-in/social`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -66,10 +63,10 @@ function LoginContent() {
       if (data?.url) {
         window.location.href = data.url;
       } else {
-        setError(data?.message || `Google login failed (${res.status})`);
+        toast.error(data?.message || `Google login failed (${res.status})`);
       }
     } catch {
-      setError('Could not start Google login.');
+      toast.error('Could not start Google login.');
     }
   };
 
@@ -80,12 +77,6 @@ function LoginContent() {
         <p className="mt-1 text-sm text-slate-500">
           Login to continue shopping
         </p>
-
-        {error && (
-          <div className="mt-4 rounded-xl bg-red-50 px-4 py-2.5 text-sm text-red-600">
-            {error}
-          </div>
-        )}
 
         <form onSubmit={handleLogin} className="mt-6 space-y-4">
           <div>
@@ -157,8 +148,9 @@ function LoginContent() {
         <button
           type="button"
           onClick={handleGoogleLogin}
-          className="mt-3 w-full rounded-full border border-slate-200 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
+          className="mt-3 flex w-full items-center justify-center gap-2.5 rounded-full border border-slate-200 bg-white py-2.5 text-sm font-semibold text-slate-700 shadow-xs transition hover:bg-slate-50 hover:shadow-sm"
         >
+          <FcGoogle className="h-5 w-5" aria-hidden="true" />
           Continue with Google
         </button>
 
