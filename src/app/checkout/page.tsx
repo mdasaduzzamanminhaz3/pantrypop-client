@@ -264,9 +264,9 @@ export default function CheckoutPage() {
 
       if (paymentMethod === 'cod') {
         toast.success('Order placed successfully', {
-          description: 'Cash on Delivery order confirmed. Redirecting to orders...',
+          description: 'Cash on Delivery order confirmed.',
         });
-        router.push('/dashboard/customer/orders');
+        router.push(orderId ? `/success?orderId=${orderId}` : '/success');
         router.refresh();
         return;
       }
@@ -359,9 +359,7 @@ export default function CheckoutPage() {
     toast.success('Payment successful', {
       description: 'Your card payment is complete and order is confirmed.',
     });
-    router.push(
-      `/dashboard/customer/orders?orderId=${pendingOrderId}&payment=success`
-    );
+    router.push(`/success?orderId=${pendingOrderId}`);
     router.refresh();
   };
 
@@ -487,7 +485,15 @@ export default function CheckoutPage() {
             <StripeCheckoutBox
               orderId={pendingOrderId}
               onSuccess={finishStripeOrder}
+              onError={() => router.push(`/fail?orderId=${pendingOrderId}`)}
             />
+            <button
+              type="button"
+              onClick={() => router.push(`/cancel?orderId=${pendingOrderId}`)}
+              className="mt-3 w-full rounded-full border border-slate-200 py-2.5 text-sm font-semibold text-slate-600 transition hover:bg-slate-50"
+            >
+              Cancel Payment
+            </button>
           </Elements>
         </div>
       </div>

@@ -6,9 +6,10 @@ import { PaymentElement, useElements, useStripe } from '@stripe/react-stripe-js'
 interface Props {
   orderId: string;
   onSuccess: () => Promise<void> | void;
+  onError?: () => void;
 }
 
-export function StripeCheckoutBox({ orderId, onSuccess }: Props) {
+export function StripeCheckoutBox({ orderId, onSuccess, onError }: Props) {
   const stripe = useStripe();
   const elements = useElements();
   const [paying, setPaying] = useState(false);
@@ -25,13 +26,18 @@ export function StripeCheckoutBox({ orderId, onSuccess }: Props) {
       elements,
       redirect: 'if_required',
       confirmParams: {
-        return_url: `${window.location.origin}/orders?orderId=${orderId}&payment=success`,
+        return_url: `${window.location.origin}/success?orderId=${orderId}`,
       },
     });
 
     if (error) {
       setMessage(error.message || 'Payment failed');
       setPaying(false);
+      // Card declines stay on this form so the customer can retry with
+      // another card; other errors go to the /fail callback page.
+      if (error.type !== 'card_error' && error.type !== 'validation_error') {
+        onError?.();
+      }
       return;
     }
 
