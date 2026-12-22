@@ -55,6 +55,150 @@ export function GroceryAssistantWidget() {
   const [errorMsg, setErrorMsg] = useState('');
   const bottomRef = useRef<HTMLDivElement | null>(null);
 
+  // Draggable floating button: default position is bottom-right (CSS below).
+  // The user can drag it anywhere; on release it snaps to the nearest side
+  // edge and the spot is remembered in localStorage.
+  const fabRef = useRef<HTMLButtonElement | null>(null);
+  const [fabPos, setFabPos] = useState<{ x: number; y: number } | null>(null);
+  const [fabSide, setFabSide] = useState<'left' | 'right'>('right');
+  const [dragging, setDragging] = useState(false);
+  const dragRef = useRef<{
+    pointerId: number;
+    startX: number;
+    startY: number;
+    origX: number;
+    origY: number;
+    moved: boolean;
+  } | null>(null);
+  const suppressClickRef = useRef(false);
+
+  // Restore the remembered spot (side + vertical position) on load.
+  useEffect(() => {
+    try {
+      const saved = JSON.parse(
+        localStorage.getItem('pantrypop-ai-fab-pos') || 'null'
+      ) as { side?: string; y?: number } | null;
+      if (!saved || typeof saved.y !== 'number') return;
+      const btn = fabRef.current;
+      const w = btn?.offsetWidth ?? 150;
+      const h = btn?.offsetHeight ?? 48;
+      const side = saved.side === 'left' ? 'left' : 'right';
+      setFabSide(side);
+      setFabPos({
+        x: side === 'left' ? 12 : window.innerWidth - w - 12,
+        y: Math.min(Math.max(8, saved.y), window.innerHeight - h - 8),
+      });
+    } catch {
+      // ignore malformed saved position
+    }
+  }, []);
+
+  // Keep the button on screen when the window is resized / rotated.
+  useEffect(() => {
+    const onResize = () => {
+      setFabPos((pos) => {
+        if (!pos) return pos;
+        const btn = fabRef.current;
+        const w = btn?.offsetWidth ?? 150;
+        const h = btn?.offsetHeight ?? 48;
+        return {
+          x:
+            fabSide === 'left'
+              ? 12
+              : Math.max(8, window.innerWidth - w - 12),
+          y: Math.min(Math.max(8, pos.y), window.innerHeight - h - 8),
+        };
+      });
+    };
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, [fabSide]);
+
+  const handleFabPointerDown = (e: React.PointerEvent<HTMLButtonElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    dragRef.current = {
+      pointerId: e.pointerId,
+      startX: e.clientX,
+      startY: e.clientY,
+      origX: rect.left,
+      origY: rect.top,
+      moved: false,
+    };
+    e.currentTarget.setPointerCapture(e.pointerId);
+  };
+
+  const handleFabPointerMove = (e: React.PointerEvent<HTMLButtonElement>) => {
+    const drag = dragRef.current;
+    if (!drag || drag.pointerId !== e.pointerId) return;
+    const dx = e.clientX - drag.startX;
+    const dy = e.clientY - drag.startY;
+    if (!drag.moved && Math.hypot(dx, dy) < 6) return;
+    drag.moved = true;
+    setDragging(true);
+    const w = e.currentTarget.offsetWidth;
+    const h = e.currentTarget.offsetHeight;
+    setFabPos({
+      x: Math.min(Math.max(8, drag.origX + dx), window.innerWidth - w - 8),
+      y: Math.min(Math.max(8, drag.origY + dy), window.innerHeight - h - 8),
+    });
+  };
+
+  const handleFabPointerUp = (e: React.PointerEvent<HTMLButtonElement>) => {
+    const drag = dragRef.current;
+    dragRef.current = null;
+    setDragging(false);
+    if (!drag || !drag.moved) return;
+    // It was a drag, not a tap: do not toggle the chat open/closed.
+    suppressClickRef.current = true;
+    const w = e.currentTarget.offsetWidth;
+    const rect = e.currentTarget.getBoundingClientRect();
+    const side: 'left' | 'right' =
+      rect.left + w / 2 < window.innerWidth / 2 ? 'left' : 'right';
+    const snapped = {
+      x: side === 'left' ? 12 : window.innerWidth - w - 12,
+      y: rect.top,
+    };
+    setFabSide(side);
+    setFabPos(snapped);
+    try {
+      localStorage.setItem(
+        'pantrypop-ai-fab-pos',
+        JSON.stringify({ side, y: snapped.y })
+      );
+    } catch {
+      // storage unavailable; position just won't persist
+    }
+  };
+
+  const handleFabClick = () => {
+    if (suppressClickRef.current) {
+      suppressClickRef.current = false;
+      return;
+    }
+    setOpen((prev) => !prev);
+  };
+
+  // Chat panel placement relative to the (possibly moved) button.
+  const panelStyle: React.CSSProperties | undefined = fabPos
+    ? (() => {
+        const vw = window.innerWidth;
+        const vh = window.innerHeight;
+        const panelW = Math.min(390, vw - 32);
+        const panelH = Math.min(520, vh - 112);
+        const btnW = fabRef.current?.offsetWidth ?? 150;
+        const btnH = fabRef.current?.offsetHeight ?? 48;
+        const left =
+          fabSide === 'left'
+            ? Math.min(fabPos.x, vw - panelW - 8)
+            : Math.max(8, fabPos.x + btnW - panelW);
+        const top =
+          fabPos.y > panelH + 20
+            ? fabPos.y - panelH - 12
+            : Math.min(fabPos.y + btnH + 12, vh - panelH - 8);
+        return { left, top, height: panelH };
+      })()
+    : undefined;
+
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages, loading, open]);
@@ -149,9 +293,15 @@ export function GroceryAssistantWidget() {
   };
 
   return (
-    <div className="fixed bottom-5 right-5 z-50 flex flex-col items-end">
+    <div className="contents">
+      {/* Chat panel: anchored to the floating button wherever it sits */}
       {open && (
-        <div className="mb-3 flex h-[520px] w-[calc(100vw-2.5rem)] max-w-[390px] flex-col overflow-hidden rounded-3xl border border-green-100 bg-white shadow-2xl">
+        <div
+          style={panelStyle}
+          className={`fixed z-50 flex h-[520px] max-h-[calc(100dvh-7rem)] w-[calc(100vw-2rem)] max-w-[390px] flex-col overflow-hidden rounded-3xl border border-green-100 bg-white shadow-2xl ${
+            fabPos ? '' : 'bottom-[5.5rem] right-5'
+          }`}
+        >
           {/* Header */}
           <div className="flex items-center justify-between bg-green-600 px-4 py-3.5 text-white">
             <div className="flex items-center gap-2.5">
@@ -349,9 +499,26 @@ export function GroceryAssistantWidget() {
 
       {/* Floating Toggle Button */}
       <button
+        ref={fabRef}
         type="button"
-        onClick={() => setOpen((prev) => !prev)}
-        className="flex items-center gap-2 rounded-full bg-green-600 px-4 py-3 text-sm font-semibold text-white shadow-lg transition hover:bg-green-700 active:scale-95"
+        onClick={handleFabClick}
+        onPointerDown={handleFabPointerDown}
+        onPointerMove={handleFabPointerMove}
+        onPointerUp={handleFabPointerUp}
+        onPointerCancel={handleFabPointerUp}
+        style={
+          fabPos
+            ? {
+                left: fabPos.x,
+                top: fabPos.y,
+                transition: dragging ? 'none' : 'left 0.25s ease, top 0.25s ease',
+              }
+            : undefined
+        }
+        className={`fixed z-50 flex touch-none select-none items-center gap-2 rounded-full bg-green-600 px-4 py-3 text-sm font-semibold text-white shadow-lg hover:bg-green-700 ${
+          fabPos ? '' : 'bottom-5 right-5'
+        } ${dragging ? 'cursor-grabbing' : 'cursor-grab'}`}
+        aria-label="AI Assistant (drag to move)"
       >
         {open ? (
           <svg
