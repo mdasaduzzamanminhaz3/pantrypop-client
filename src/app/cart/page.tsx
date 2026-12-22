@@ -232,7 +232,7 @@ export default function CartPage() {
             return (
               <div
                 key={p._id}
-                className="flex flex-col gap-4 rounded-3xl border border-green-100 bg-white p-4 shadow-xs sm:flex-row sm:items-center"
+                className="flex items-start gap-3 rounded-3xl border border-green-100 bg-white p-3 shadow-xs sm:items-center sm:gap-4 sm:p-4"
               >
                 <img
                   src={
@@ -240,10 +240,11 @@ export default function CartPage() {
                     'https://images.unsplash.com/photo-1542838132-92c53300491e?w=300&q=80'
                   }
                   alt={p.name}
-                  className="h-20 w-20 rounded-2xl bg-green-50 object-cover"
+                  className="h-24 w-24 shrink-0 rounded-2xl bg-green-50 object-cover sm:h-20 sm:w-20"
                 />
 
-                <div className="flex-1">
+                <div className="flex min-w-0 flex-1 flex-col gap-3 sm:flex-row sm:items-center sm:gap-4">
+                <div className="min-w-0 flex-1">
                   <Link
                     href={`/shop/${p._id}`}
                     className="font-semibold text-slate-900 hover:text-green-700"
@@ -256,6 +257,7 @@ export default function CartPage() {
                   </p>
                 </div>
 
+                <div className="flex items-center justify-between gap-2 sm:contents">
                 <div className="flex items-center gap-2">
                   <button
                     type="button"
@@ -297,6 +299,8 @@ export default function CartPage() {
                   >
                     <Trash2 className="h-4 w-4" />
                   </button>
+                </div>
+                </div>
                 </div>
               </div>
             );

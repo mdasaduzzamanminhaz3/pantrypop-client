@@ -14,17 +14,19 @@ export function CartSkeleton() {
           {[1, 2, 3].map((item) => (
             <div
               key={item}
-              className="flex flex-col gap-4 rounded-3xl border border-green-100 bg-white p-4 shadow-xs sm:flex-row sm:items-center"
+              className="flex items-start gap-3 rounded-3xl border border-green-100 bg-white p-3 shadow-xs sm:items-center sm:gap-4 sm:p-4"
             >
               {/* Product Image */}
-              <div className="h-20 w-20 shrink-0 animate-pulse rounded-2xl bg-green-50" />
+              <div className="h-24 w-24 shrink-0 animate-pulse rounded-2xl bg-green-50 sm:h-20 sm:w-20" />
 
+              <div className="flex min-w-0 flex-1 flex-col gap-3 sm:flex-row sm:items-center sm:gap-4">
               {/* Product Title & Store Meta */}
-              <div className="flex-1 space-y-2.5">
+              <div className="min-w-0 flex-1 space-y-2.5">
                 <div className="h-4 w-2/3 max-w-[220px] animate-pulse rounded-lg bg-slate-200/80" />
                 <div className="h-3 w-1/2 max-w-[160px] animate-pulse rounded-md bg-slate-100" />
               </div>
 
+              <div className="flex items-center justify-between gap-2 sm:contents">
               {/* Quantity Controls */}
               <div className="flex items-center gap-2">
                 <div className="h-8 w-8 animate-pulse rounded-full bg-slate-100" />
@@ -36,6 +38,8 @@ export function CartSkeleton() {
               <div className="flex items-center justify-between gap-4 sm:justify-end">
                 <div className="h-5 w-16 animate-pulse rounded-lg bg-green-100/80" />
                 <div className="h-8 w-8 animate-pulse rounded-full bg-slate-100" />
+              </div>
+              </div>
               </div>
             </div>
           ))}
