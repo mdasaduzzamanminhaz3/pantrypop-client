@@ -19,11 +19,14 @@ export interface DeliveryAddress {
 
 export type OrderStatus =
   | 'pending'
-  | 'confirmed'
   | 'processing'
-  | 'shipped'
+  | 'ready_for_delivery'
+  | 'out_for_delivery'
   | 'delivered'
-  | 'cancelled';
+  | 'cancelled'
+  // Legacy values from older orders
+  | 'confirmed'
+  | 'shipped';
 
 export interface Order {
   _id: string;

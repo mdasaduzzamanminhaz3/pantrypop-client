@@ -36,16 +36,18 @@ interface OrdersResponse {
 
 const STATUS_OPTIONS = [
   'pending',
-  'confirmed',
-  'shipped',
+  'processing',
+  'ready_for_delivery',
+  'out_for_delivery',
   'delivered',
   'cancelled',
 ] as const;
 
 const STATUS_LABELS: Record<(typeof STATUS_OPTIONS)[number], string> = {
   pending: 'Pending',
-  confirmed: 'Confirmed',
-  shipped: 'Shipped',
+  processing: 'Processing',
+  ready_for_delivery: 'Ready for Delivery',
+  out_for_delivery: 'Out for Delivery',
   delivered: 'Delivered',
   cancelled: 'Cancelled',
 };

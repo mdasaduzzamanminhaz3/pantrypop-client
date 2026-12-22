@@ -28,17 +28,27 @@ const STATUS_META: Record<
   confirmed: {
     badge: 'bg-sky-50 text-sky-700 ring-1 ring-sky-200/70',
     dot: 'bg-sky-500',
-    label: 'Confirmed',
+    label: 'Processing',
   },
   processing: {
     badge: 'bg-indigo-50 text-indigo-700 ring-1 ring-indigo-200/70',
     dot: 'bg-indigo-500',
     label: 'Processing',
   },
+  ready_for_delivery: {
+    badge: 'bg-purple-50 text-purple-700 ring-1 ring-purple-200/70',
+    dot: 'bg-purple-500',
+    label: 'Ready for Delivery',
+  },
+  out_for_delivery: {
+    badge: 'bg-purple-50 text-purple-700 ring-1 ring-purple-200/70',
+    dot: 'bg-purple-500',
+    label: 'Out for Delivery',
+  },
   shipped: {
     badge: 'bg-purple-50 text-purple-700 ring-1 ring-purple-200/70',
     dot: 'bg-purple-500',
-    label: 'Shipped',
+    label: 'Out for Delivery',
   },
   delivered: {
     badge: 'bg-green-50 text-green-700 ring-1 ring-green-200/70',
