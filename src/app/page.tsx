@@ -5,6 +5,7 @@ import { FeaturedProductsSection } from '@/components/home/FeaturedProductsSecti
 import { SpecialOffersSection } from '@/components/home/SpecialOffersSection';
 import { WhyChooseSection } from '@/components/home/WhyChooseSection';
 import { FarmToTableSection } from '@/components/home/FarmToTableSection';
+import { Reveal } from '@/components/home/Reveal';
 
 export default async function HomePage() {
   const products = await getProducts({ page: 1, limit: 12 });
@@ -12,11 +13,21 @@ export default async function HomePage() {
   return (
     <main className="min-h-screen bg-white">
       <HeroSlider />
-      <CategoryStrip />
-      <FeaturedProductsSection products={products} />
-      <SpecialOffersSection products={products} />
-      <WhyChooseSection />
-      <FarmToTableSection />
+      <Reveal>
+        <CategoryStrip />
+      </Reveal>
+      <Reveal>
+        <FeaturedProductsSection products={products} />
+      </Reveal>
+      <Reveal>
+        <SpecialOffersSection products={products} />
+      </Reveal>
+      <Reveal>
+        <WhyChooseSection />
+      </Reveal>
+      <Reveal>
+        <FarmToTableSection />
+      </Reveal>
     </main>
   );
 }
