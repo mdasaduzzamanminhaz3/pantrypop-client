@@ -24,9 +24,11 @@ export default async function ProductDetailsPage({ params }: PageProps) {
     notFound();
   }
 
-  // if (!user) {
-  //   redirect(`/login?redirect=${encodeURIComponent(`/shop/${id}`)}`);
-  // }
+  // Requirement: product details is for logged-in users; guests go to
+  // login first and return to this product afterwards.
+  if (!user) {
+    redirect(`/login?redirect=${encodeURIComponent(`/shop/${id}`)}`);
+  }
 
   const relatedProducts = await getRelatedProducts(
     product.category,
