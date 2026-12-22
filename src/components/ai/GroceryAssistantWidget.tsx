@@ -515,40 +515,40 @@ export function GroceryAssistantWidget() {
               }
             : undefined
         }
-        className={`fixed z-50 flex touch-none select-none items-center gap-2 rounded-full bg-green-600 px-4 py-3 text-sm font-semibold text-white shadow-lg hover:bg-green-700 ${
+        className={`fixed z-50 flex touch-none select-none items-center gap-2.5 rounded-full border border-green-100 bg-white py-1.5 pl-1.5 pr-4 text-sm font-semibold text-slate-800 shadow-[0_10px_30px_rgba(22,163,74,0.25)] ring-1 ring-black/5 transition hover:shadow-[0_14px_36px_rgba(22,163,74,0.32)] active:scale-[0.98] ${
           fabPos ? '' : 'bottom-5 right-5'
         } ${dragging ? 'cursor-grabbing' : 'cursor-grab'}`}
         aria-label="AI Assistant (drag to move)"
       >
-        {open ? (
-          <svg
-            className="h-5 w-5"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              d="M6 18L18 6M6 6l12 12"
-            />
-          </svg>
-        ) : (
-          <svg
-            className="h-5 w-5"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              d="M12 3l1.9 5.8a2 2 0 001.3 1.3L21 12l-5.8 1.9a2 2 0 00-1.3 1.3L12 21l-1.9-5.8a2 2 0 00-1.3-1.3L3 12l5.8-1.9a2 2 0 001.3-1.3L12 3z"
-            />
-          </svg>
-        )}
+        <span className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-green-500 to-emerald-700 text-white shadow-inner">
+          {open ? (
+            <svg
+              className="h-4.5 w-4.5"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.2"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                d="M6 18L18 6M6 6l12 12"
+              />
+            </svg>
+          ) : (
+            <svg
+              className="h-5 w-5"
+              viewBox="0 0 24 24"
+              fill="currentColor"
+              stroke="none"
+            >
+              <path d="M12 3l1.9 5.8a2 2 0 001.3 1.3L21 12l-5.8 1.9a2 2 0 00-1.3 1.3L12 21l-1.9-5.8a2 2 0 00-1.3-1.3L3 12l5.8-1.9a2 2 0 001.3-1.3L12 3z" />
+            </svg>
+          )}
+          {!open && (
+            <span className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full border-2 border-white bg-green-400" />
+          )}
+        </span>
         <span>{open ? 'Close AI' : 'AI Assistant'}</span>
       </button>
     </div>
