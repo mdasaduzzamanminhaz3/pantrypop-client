@@ -144,6 +144,14 @@ function LoginContent() {
           >
             {loading ? 'Signing in...' : 'Login'}
           </button>
+          <div className="text-right">
+            <Link
+              href="/forgot-password"
+              className="text-sm font-medium text-green-600 hover:underline"
+            >
+              Forgot Password?
+            </Link>
+          </div>
         </form>
 
         <button
